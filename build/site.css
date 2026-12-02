@@ -522,7 +522,9 @@ html:not([data-motion="off"]) .closing__cta .btn--primary:hover { background: #1
 .cta-band__row:hover span { text-decoration: underline; text-underline-offset: 3px; }
 .cta-band__row:focus-visible { outline: 2px solid var(--brand-indigo); outline-offset: 2px; }
 @media (max-width: 899px) { .cta-band { grid-template-columns: minmax(0, 1fr); } }
-.closing__links { padding-top: var(--s-8); }
+/* one gap between the Sky band and the links: the system's .wrap row-gap is dropped, the links' top padding does it alone */
+footer.closing > .wrap { row-gap: 0; }
+.closing__links { padding-top: 40px; }
 .footer__grid { row-gap: var(--s-7); }
 .footer__brand { display: grid; gap: var(--s-3); align-content: start; }
 .footer__brand .nav__logo img { height: 48px; }
@@ -773,10 +775,10 @@ main > section.hero.hx { height: auto; min-height: 100vh; min-height: 100svh; pa
 .hx-tile__in .ico { width: 24px; height: 24px; stroke-width: 1.5; }
 .hx-tile--1 { left: 7%; top: 21%; }
 .hx-tile--2 { left: 3.5%; top: 55%; }
-.hx-tile--3 { left: 14%; top: 66%; }
+.hx-tile--3 { left: 16%; top: 40%; }
 .hx-tile--4 { right: 8%; top: 19%; }
 .hx-tile--5 { right: 3.5%; top: 50%; }
-.hx-tile--6 { right: 13.5%; top: 64%; }
+.hx-tile--6 { right: 16%; top: 36%; }
 @media (max-width: 1023px) { .hx-tile--2, .hx-tile--5 { display: none; } .hx-tile--1 { left: 5%; top: 12%; } .hx-tile--4 { right: 5%; top: 11%; }
   .hx-tile--3 { left: 4%; top: 60%; } .hx-tile--6 { right: 4%; top: 58%; } }
 @media (max-width: 899px) { .hx-tile--3, .hx-tile--6 { display: none; } }
@@ -973,8 +975,6 @@ html[data-motion="off"] .hx *, html[data-motion="off"] .hx *::before, html[data-
 @media (max-width: 639px) { .nav--glass .nav__logo img { height: 30px; } }
 .nav--glass .nav__actions .btn { background: transparent; color: #f5ffff; border: 1px solid rgba(255, 255, 255, .34); border-radius: 999px;
   clip-path: none; corner-shape: round; }
-/* Log in: the quieter of the two, no outline (the outlined pill stays the demo button) */
-.nav--glass .nav__actions .nav__login { border-color: transparent; }
 html .nav--glass .nav__actions .btn:hover { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .55); }
 .nav--glass .nav__actions .btn:active { transform: scale(.97); }
 .nav--glass .nav__actions .btn:focus-visible { outline: 2px solid #94cddd; outline-offset: 2px; }
@@ -2685,7 +2685,7 @@ main > section.section.solp-list { padding: clamp(48px, 6vw, 80px) 0 clamp(48px,
    48px squares, bottom right, cut corners like the buttons, white rim so they read on Mist and on the Indigo bands.
    WhatsApp (every page): Signal Blue, white glyph (5.3:1). Download brochure (product pages only): Indigo, white glyph,
    stacked 12px above WhatsApp on the same right edge. Under the header (z 50), so the phone menu sheet covers them.
-   The script hides each one (.is-hidden) while it would sit over the footer or anything that can be pressed. */
+   The script hides each one (.is-hidden) while it would sit over anything in <main> that can be pressed; they stay on over the footer. */
 .fab { --c: var(--cut-sm); --fab-edge: 16px; --fab: 48px; --fab-gap: 12px;
   position: fixed; z-index: 40; right: calc(var(--fab-edge) + env(safe-area-inset-right)); bottom: calc(var(--fab-edge) + env(safe-area-inset-bottom));
   display: grid; place-items: center; width: var(--fab); height: var(--fab); margin: 0; padding: 0; border: 2px solid #ffffff; background: var(--p-action); color: #ffffff; cursor: pointer;
@@ -2710,9 +2710,12 @@ main > section.section.solp-list { padding: clamp(48px, 6vw, 80px) 0 clamp(48px,
 }
 /* reduced motion: they step aside by fading only, no slide */
 @media (prefers-reduced-motion: reduce) { .fab.is-hidden { transform: none; } }
-/* without script it cannot step aside, so the footer's last line gets room under it (the brochure button needs
-   script and stays hidden without it) */
-@media (max-width: 1023px) { html:not(.wa-js) .footer__legal { padding-bottom: 72px; } }
+/* they stay on over the footer, so its last line keeps a right gutter as wide as the pair (edge + button + a little air)
+   and nothing in it sits under them at the bottom of the page */
+.footer__legal { padding-bottom: var(--s-2); padding-right: 72px; }
+@media (min-width: 1024px) { .footer__legal { padding-right: 88px; } }
+/* 2026-11-26, client request: less empty Indigo under the last footer line */
+footer.closing { padding-bottom: calc(16px + var(--bar, 0px)); }
 @media print { .fab { display: none; } }
 
 /* ------------------------------------------------------------ brochure dialog (product pages: layout.mjs brochureDialog)

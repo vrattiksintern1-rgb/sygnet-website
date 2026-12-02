@@ -141,16 +141,16 @@ function footer(close) {
 //   same kind of button as the in-page "Download brochure" buttons (data-brochure-open): it opens this product's
 //   brochure form, and the file downloads only after the form is sent. It is rendered hidden and the form's script
 //   shows it, so without script (or without <dialog>) there is no dead button.
-// The script below hides each one on its own (.is-hidden) while it would sit over the footer or over anything that can
-// be pressed in the page (buttons, links, tabs, fields), so neither ever covers footer text or a call to action; a
-// button keeps its place while it has keyboard focus. Without script the footer's last line gets room under WhatsApp (site.css).
+// The script below hides each one on its own (.is-hidden) while it would sit over anything that can be pressed in the
+// page (buttons, links, tabs, fields), so neither covers a call to action; a button keeps its place while it has keyboard
+// focus. Both stay on over the footer, and the footer's last line gets room under the pair so they never cover it (site.css).
 // On every other page (p = null) it opens the same form with a product picker (brochureDialog).
 const brFloat = p => p
   ? `<button class="fab br-float" type="button" data-brochure-open data-product="${esc(p.slug)}" aria-haspopup="dialog" aria-label="Download brochure for ${esc(p.name)}" hidden>${icon('download')}</button>`
   : `<button class="fab br-float" type="button" data-brochure-open aria-haspopup="dialog" aria-label="Download a product brochure" hidden>${icon('download')}</button>`;
 const waFloat = `<a class="fab wa-float" href="${SITE.whatsapp}" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">${WA_ICON}</a>
 <script>(function(){var fs=[].slice.call(document.querySelectorAll('.fab'));if(!fs.length)return;document.documentElement.classList.add('wa-js');
-var q='main a[href], main button, main summary, main select, main input, main textarea, main [role=tab], main .hx-btn, footer',raf=0;
+var q='main a[href], main button, main summary, main select, main input, main textarea, main [role=tab], main .hx-btn',raf=0;
 function hit(r,b){return r.bottom>b.top-8&&r.top<b.bottom+8&&r.right>b.left-8&&r.left<b.right+8}
 function check(){raf=0;var els=document.querySelectorAll(q);fs.forEach(function(a){if(a.hidden)return;
 if(a===document.activeElement){a.classList.remove('is-hidden');return}
