@@ -6,7 +6,6 @@ export const SITE = {
   brand: 'Sygnet IoT',
   platform: 'Sygnet IoT Connect',
   legal: 'Sygnet IoT Pvt. Ltd.',
-  formerly: 'Resonent TechnoLabs Pvt. Ltd.',
   line: 'Operational Intelligence for Connected Enterprises',   // Sygnet Profile, cover
   subline: 'From Sensors to Insights. From Data to Decisions.',  // Sygnet Profile, cover
   phone: '+91 95749 60077',
@@ -22,10 +21,11 @@ export const SITE = {
   domain: 'https://sygnetconnect.io',
   year: 2026,
   credit: 'Designed & developed by Vrattiks',
+  creditUrl: 'https://vrattiks.io/',   // the footer's "Vrattiks" links here (client, 2026-12-04)
 };
 
 // ---------------------------------------------------------------- catalog images (build/catalog, crop_catalog.py)
-// alt text, and render: true where the picture is an AI-looking render (it carries a "Product render" tag)
+// alt text, and render: true where the picture is an AI-looking render (record only: the client removed the "Product render" tags, 2026-12-04)
 export const CATALOG = {
   'ncs-station-display': { alt: 'Sygnet NCS-Plus nurse station display unit with room call lamps', render: true },
   'ncs-pendant-switch': { alt: 'Sygnet hand-held pendant bed switch on a coiled cable', render: false },
@@ -122,14 +122,14 @@ export const PRODUCTS = [
   {
     // content from content/flyers/Sygnet NCS Catalog.pdf (3 pages: cover and trust, NCS-Plus and NCS-Professional,
     // NCS-Enterprise). The page has its own layout (pages.mjs ncsPage), built from the School Bell & PA page's parts:
-    // centred intro, a tier viewer (#plus, #professional, #enterprise), set-ups, how a call works, benefits, trust,
+    // centred intro, a tier viewer (#plus, #professional, #enterprise; each panel ends with its own set-ups), how a call works, benefits, trust,
     // and the comparison last. Component names are the catalogue's own words. Client rules (2026-11-20): no hospital accreditation or compliance claim
-    // anywhere on the site, no tier-to-bed-size mapping, no figures beyond the set-ups below, logos only with permission.
-    slug: 'nurse-call-system', card: 'ncs-station-display-cut', img: 'ncs-station-display', icon: 'hospital', menu: 'Wired and wireless, three tiers', short: 'Nurse Call', name: 'Sygnet NCS Nurse Call System', code: 'NCS',
+    // anywhere on the site, no figures beyond the tier set-ups below, logos only with permission.
+    slug: 'nurse-call-system', card: 'ncs-station-display-cut', img: 'ncs-station-display', icon: 'hospital', menu: 'Wired and wireless, three models', short: 'Nurse Call', name: 'Sygnet NCS Nurse Call System', code: 'NCS',
     tier: 'priority', window: 'ncs', industries: ['healthcare'], layout: 'ncs',
     one: 'Wired and wireless nurse call for wards of 10 to 200 beds.',
     title: 'Sygnet NCS: wired and wireless nurse call for hospital wards',
-    desc: 'Sygnet NCS nurse call system for hospitals in three tiers, NCS-Plus, NCS-Professional and NCS-Enterprise: bed switches and pendants, room indicators, bathroom pull-cords, nurse station displays, Code Blue, trackers, staff app and reporting, wired or wireless.',
+    desc: 'Sygnet NCS nurse call system for hospitals in three models, NCS-Plus, NCS-Professional and NCS-Enterprise: bed switches and pendants, room indicators, bathroom pull-cords, nurse station displays, Code Blue, trackers, staff app and reporting, wired or wireless.',
     eyebrow: 'Nurse Call System · For hospitals',
     h1: 'Nurse call for hospital wards',
     lead: 'IoT-enabled nurse calling, wired or wireless, so every call is seen, answered and recorded.',
@@ -158,23 +158,29 @@ export const PRODUCTS = [
       app: ['Staff app for Code Blue', 'ncs-staff-app-cut'],
       serverEnt: ['Enterprise reporting server', 'ncs-server-enterprise-cut'],
     },
-    // the three tiers. id: panel id and URL hash; img: the viewer's lead device; groups: [label, part keys]
+    // the three tiers. id: panel id and URL hash; beds: tier capacity (client, Dec 2026); img: the viewer's lead device;
+    // groups: [label, part keys]; setups: how many of the typical set-ups below the tier shows, cumulative by bed capacity
+    // (client, Dec 2026): Plus the first 2, Professional 3, Enterprise all 4
     range: [
-      { id: 'plus', code: 'Tier 1', name: 'NCS-Plus', line: 'Essential nurse call for smaller wards', img: 'ncs-plus-display-cut',
-        groups: [['Components', ['plusDisplay', 'roomIndicator', 'pendant']]] },
-      { id: 'professional', code: 'Tier 2', name: 'NCS-Professional', line: 'Multi-service nurse call with reporting', img: 'ncs-lcd-display-cut',
-        groups: [['Components', ['lcd', 'bedSwitch', 'bedside', 'roomIndicator', 'pullCord', 'serverStd']]] },
-      { id: 'enterprise', code: 'Tier 3', name: 'NCS-Enterprise', line: 'The complete nurse call and Code Blue system', img: 'ncs-staff-app-cut',
+      { id: 'plus', code: 'Model 1', name: 'NCS-Plus', beds: 'Up to 25 beds', line: 'Essential nurse call for smaller wards', img: 'ncs-plus-display-cut',
+        groups: [['Components', ['plusDisplay', 'roomIndicator', 'pendant']]],
+        setups: 2 },
+      { id: 'professional', code: 'Model 2', name: 'NCS-Professional', beds: 'Up to 100 beds', line: 'Multi-service nurse call with reporting', img: 'ncs-lcd-display-cut',
+        groups: [['Components', ['lcd', 'bedSwitch', 'bedside', 'roomIndicator', 'pullCord', 'serverStd']]],
+        setups: 3 },
+      { id: 'enterprise', code: 'Model 3', name: 'NCS-Enterprise', beds: '100+ beds', line: 'The complete nurse call and Code Blue system', img: 'ncs-staff-app-cut',
         groups: [['Added in Enterprise', ['codeBlue', 'stationUnit', 'patientTracker', 'staffTracker', 'attend', 'app', 'serverEnt']],
                  ['Everything in Professional', ['bedSwitch', 'bedside', 'roomIndicator', 'pullCord']]],
-        note: 'In Enterprise, the nurse station display unit and the enterprise reporting server take the place of the LCD display and the standard reporting server.' },
+        note: 'In Enterprise, the nurse station display unit and the enterprise reporting server take the place of the LCD display and the standard reporting server.',
+        setups: 4 },
     ],
-    // reference set-ups from the client brief; deliberately not mapped to a tier
+    // the four reference wards from the client brief, smallest first [icon, label, beds, detail]; shown inside each tier
+    // panel (range[].setups). Only these four: never a made-up set-up or an empty card
     setups: [
       ['bed-double', 'Small', 'About 10 beds', '2 switches'],
       ['layers', 'Medium', 'About 25 beds', 'Across 2 floors'],
       ['lamp', 'Large', '50 to 100 beds', 'Corridor door indicators'],
-      ['siren', 'Advanced', 'About 200 beds', 'Code Blue, 4 switches'],
+      ['siren', 'Advanced', '100+ beds', 'Code Blue, 4 switches'],
     ],
     how: [
       ['hand', 'The patient calls', 'The patient presses the bed switch or pulls the bathroom cord.'],
@@ -205,9 +211,7 @@ export const PRODUCTS = [
         ['Staff tracker', [false, false, true]],
         ['Staff app for Code Blue', [false, false, true]],
       ],
-      note: 'From the Sygnet NCS catalogue. Every tier is available wired or wireless. Electrical and installation specifications to follow.',
     },
-    about: 'Sygnet NCS is an IoT-enabled nurse call system for hospital wards, wired or wireless, in three tiers. NCS-Plus pairs a single-service nurse station display for 8, 16 or 24 rooms with room indicators and hand-held pendant bed switches. NCS-Professional adds an LCD multi-service nursing display, bed switches for nurse, housekeeping and Code Blue calls, bedside pendants, bathroom pull-cords and a standard reporting server. NCS-Enterprise adds Code Blue switches, a nurse station display unit, patient and staff trackers, attend switches, a staff app for Code Blue and an enterprise reporting server. Sygnet IoT is based in Surat, Gujarat, India.',
     models: [],
     faq: [],
   },
@@ -218,7 +222,7 @@ export const PRODUCTS = [
     // Client rules (2026-11-20): never use the p2 "Challenge" or p16 "Why Sygnet" slides; no related-products block;
     // no prices, user limits, counter counts or dashboard figures; no accreditation mention; no stock photos of people.
     slug: 'queue-management-system', card: 'qms-kiosk-cut', img: 'qms-family', icon: 'users-round', menu: 'Kiosk, QR and WhatsApp tokens', short: 'Queue Management', name: 'Sygnet QMS Queue Management System', code: 'QMS',
-    tier: 'priority', window: 'qms', industries: ['healthcare', 'retail', 'building', 'smart-city', 'education'], layout: 'qms',
+    tier: 'priority', window: 'qms', industries: ['healthcare', 'banking-finance', 'education', 'building', 'retail', 'smart-city'], layout: 'qms',
     one: 'Tokens by kiosk, QR or WhatsApp, with one dashboard for every branch.',
     title: 'Sygnet QMS: queue management for hospitals, banks and offices',
     desc: 'Sygnet QMS queue management in three tiers, QMS Lite, QMS Professional and QMS Enterprise: kiosk, QR, WhatsApp and SMS tokens, virtual queue, appointments, queue displays, counter console, multi-branch reports, feedback and integrations.',
@@ -384,7 +388,7 @@ export const PRODUCTS = [
   },
   {
     slug: 'water-atm', card: 'water-atm-panel-cut', img: 'water-atm-kiosk', icon: 'droplet', menu: 'Water ATMs and Rural Water Centers', short: 'Water ATM', name: 'Sygnet Water ATM', code: 'Water',
-    tier: 'priority', window: 'water', industries: ['water', 'smart-city', 'agriculture'], layout: 'water',
+    tier: 'priority', window: 'water', industries: ['water', 'ngo', 'smart-city', 'agriculture'], layout: 'water',
     one: 'Two-tap water dispensing with card, coin or UPI, monitored online.',
     // 2026-11-20 rebuilt on the bell-page pattern from Sygnet_Water ATM_26-1.pdf and the Water ATM Panel flyer
     // (pages.mjs waterPage): centred intro, a viewer (#kiosk, #panel), the PDF's sections in its order, the roles
@@ -556,7 +560,7 @@ export const PRODUCTS = [
     // is p15's Sygnet-branded building on white (build/tools/cutout_remaining.py). One product, so no selector cards: the
     // three community access models (p8) are a section, since only the first has a clean picture.
     slug: 'rural-water-center', card: 'rwc-centre-cut', img: 'water-centre', icon: 'droplet', menu: 'Community water purification hub', short: 'Rural Water Center', name: 'Sygnet Rural Water Center', code: 'RWC',
-    tier: 'secondary', window: 'water', industries: ['water', 'agriculture', 'smart-city'], layout: 'rwc',
+    tier: 'secondary', window: 'water', industries: ['water', 'ngo', 'agriculture', 'smart-city'], layout: 'rwc',
     one: 'A community water purification and distribution hub for villages.',
     title: 'Sygnet Rural Water Center: safe drinking water hubs for villages',
     desc: 'Sygnet Rural Water Center: a centrally managed purified drinking water facility for villages, monitored on Sygnet Water Connect, for NGOs, CSR teams, Panchayats and development partners.',
@@ -831,7 +835,7 @@ export const PRODUCTS = [
     // profits." (p7), "Increased milk sales" (p8) and the "Vendor scaling scheme" (p15). No capacities, costs,
     // savings, earnings or dashboard figures anywhere; the catalogue's info@/ping@ addresses are not used.
     slug: 'dairy-connect', card: 'dairy-milk-atm-cut', img: 'dairy-milk-atm', icon: 'milk', menu: 'Community and Mobile Milk ATMs', short: 'Dairy Connect', name: 'Sygnet Dairy Connect', code: 'Dairy',
-    tier: 'secondary', window: 'dairy', industries: ['agriculture'], layout: 'dairy',
+    tier: 'secondary', window: 'dairy', industries: ['dairy', 'agriculture'], layout: 'dairy',
     one: 'Monitoring for milk collection, cooling, chilling and tankers.',
     title: 'Sygnet Dairy Connect: Community and Mobile Milk ATMs for dairies',
     desc: 'Sygnet Dairy Connect for dairies and cooperatives: Community Milk ATM kiosks and Mobile Milk ATMs with cashless payment, IoT monitoring and one dashboard on Sygnet IoT Connect.',
@@ -948,7 +952,7 @@ export const PRODUCTS = [
     // "Powered by Paytm" sticker painted out (build/tools/cutout_remaining.py). The flyer's laptop and phone dashboards are
     // not used; the drawn screen carries sample states only. "Where it fits" is the site's earlier wording.
     slug: 'smart-milk-vending', card: 'smart-milk-vending-clean-cut', img: 'flyer-smart-milk-vending', icon: 'milk', menu: 'Chilled milk, card or Paytm', short: 'Smart Milk Vending', name: 'Sygnet Smart Milk Vending', code: 'Milk',
-    tier: 'secondary', window: 'milk', industries: ['agriculture', 'retail'], layout: 'simple',
+    tier: 'secondary', window: 'milk', industries: ['dairy', 'agriculture', 'retail'], layout: 'simple',
     one: 'Chilled milk vending up to 500 L, with card or Paytm payment.',
     title: 'Sygnet Smart Milk Vending machine with chiller and auto-cleaning',
     desc: 'Sygnet Smart Milk Vending: a plug-and-play machine up to 500 litres, cow and buffalo milk options, card or Paytm payment, hot water auto-cleaning, chiller, battery backup and an online dashboard.',
@@ -992,7 +996,7 @@ export const PRODUCTS = [
     // (machines, napkins, women, uptime), its map and location bars, and the photograph of the girl. The drawn screen
     // carries sample states only. Feature lines are the site's earlier wording of the flyer's six icons.
     slug: 'napkin-vending', card: 'napkin-vending-cut', img: 'flyer-napkin-vending', icon: 'heart', menu: 'Napkin vending with usage records', short: 'Napkin Vending', name: 'Sygnet Napkin Vending', code: 'Napkin',
-    tier: 'secondary', window: 'napkin', industries: ['education', 'retail'], layout: 'simple',
+    tier: 'secondary', window: 'napkin', industries: ['education', 'ngo', 'retail'], layout: 'simple',
     one: 'Cash or token napkin vending, with impact measured online.',
     title: 'Sygnet Napkin Vending machine for schools, colleges and NGO programmes',
     desc: 'Sygnet Napkin Vending: cash or token operated sanitary napkin vending machines with hygienic dispensing and online monitoring, for schools, colleges, public toilets, workplaces and NGO programmes.',
@@ -1074,9 +1078,42 @@ export const PRODUCTS = [
     models: [],
     faq: [],
   },
+  // 2026-12-04: three products the client wants listed before any content exists for them. Minimal page only
+  // (pages.mjs minimalPage): the name, one neutral line, Request a demo and one "Awaiting from client" chip. No
+  // features, figures or specs until the client sends them. brochure: false keeps them out of BROCHURE_URL and the
+  // brochure picker (no brochure exists); industries: [] keeps them off the industry pages and related-product lists.
+  // Related content already on the site, left where it is: Textile Connect (machine and production monitoring, for
+  // mills), the Manufacturing industry and the Company page (the Profile p8 titles, warehouse management title only).
+  { slug: 'machine-monitoring', img: null, icon: 'settings', short: 'Machine monitoring', name: 'Machine monitoring', layout: 'minimal', brochure: false, industries: [],
+    one: 'Product details to follow.', lead: 'Machine monitoring from Sygnet IoT. Full product details will be published here soon.',
+    title: 'Machine monitoring: Sygnet IoT', desc: 'Machine monitoring from Sygnet IoT. Full product details will be published soon; request a demo to talk to our team.' },
+  { slug: 'warehouse-management', img: null, icon: 'warehouse', short: 'Warehouse management', name: 'Warehouse management', layout: 'minimal', brochure: false, industries: [],
+    one: 'Product details to follow.', lead: 'Warehouse management from Sygnet IoT. Full product details will be published here soon.',
+    title: 'Warehouse management: Sygnet IoT', desc: 'Warehouse management from Sygnet IoT. Full product details will be published soon; request a demo to talk to our team.' },
+  { slug: 'production-line-monitoring', img: null, icon: 'activity', short: 'Production line monitoring', name: 'Production line monitoring', layout: 'minimal', brochure: false, industries: [],
+    one: 'Product details to follow.', lead: 'Production line monitoring from Sygnet IoT. Full product details will be published here soon.',
+    title: 'Production line monitoring: Sygnet IoT', desc: 'Production line monitoring from Sygnet IoT. Full product details will be published soon; request a demo to talk to our team.' },
 ];
 
 export const productBySlug = Object.fromEntries(PRODUCTS.map(p => [p.slug, p]));
+
+// ---------------------------------------------------------------- the product listing (2026-12-04)
+// The Products page, the Home products section and the footer list exactly these seven, in this order. "Vending
+// machines" is not a product: it is a group page (/products/vending-machines/) listing three product pages. Every
+// other product page (Textile Connect, Dairy Connect, Energy Monitoring, Rural Water Center, Reverse Vending) is still
+// built, in the sitemap and linked from Industries and Solutions, but not listed. PRODUCTS[].tier is no longer used.
+export const VENDING = {
+  slug: 'vending-machines', short: 'Vending machines', name: 'Vending machines', icon: 'store',
+  items: ['water-atm', 'napkin-vending', 'smart-milk-vending'],
+  one: 'Water ATM, Napkin Vending and Smart Milk Vending.',
+};
+export const CATALOGUE = ['nurse-call-system', 'queue-management-system', 'school-bell-pa-system', VENDING.slug,
+  'machine-monitoring', 'warehouse-management', 'production-line-monitoring'];
+// names used in the listing only (cards, Home, footer, 404); the product page itself keeps its own name
+const LIST_NAMES = { 'school-bell-pa-system': { short: 'Bell & PA', name: 'Sygnet Bell & PA System' } };   // client, 2026-12-04
+export const LISTED = CATALOGUE.map(s => s === VENDING.slug ? VENDING : { ...productBySlug[s], ...LIST_NAMES[s] });
+// the card picture of the group: the three machines' own card cut-outs, side by side
+VENDING.cards = VENDING.items.map(s => productBySlug[s].card);
 
 // ---------------------------------------------------------------- brochures
 // One brochure per product page, keyed by product slug. Every "Download brochure" button on that page (the in-page
@@ -1100,18 +1137,65 @@ export const BROCHURE_URL = {
 };
 
 // ---------------------------------------------------------------- industries
-// The nine industries of the header menu, the sitemap and the footer (the Profile's four "Industry Applications" tabs,
-// p. 8, map onto them: Smart Healthcare -> healthcare, Smart Manufacturing -> manufacturing, Smart Retail -> retail,
-// Smart Utilities -> water and energy). Used by the industry explorer (pages.mjs industryExplorer: Home and /industries/)
-// and by each /industries/<slug>/ page. Every word is taken from an allowed source; nothing is new:
-//   suite, who, h1, intro: the old site's industry suites, as already on these pages
+// Every industry page the site builds. Only the nine in INDUSTRY_LIST (below) are listed: the /industries/ explorer,
+// the Home Industries section, the footer, the Platform chips, the Company strip and the sitemap (client, 2026-12-04).
+// The header "Industries" is a plain link to /industries/ (no dropdown). Retail, Agriculture and Smart City are HIDDEN:
+// their pages and content stay, built and reachable from the product pages that list them (layout.mjs prodIndustries),
+// but they are in no list and not in the sitemap. Used by the industry explorer (pages.mjs industryExplorer) and by
+// each /industries/<slug>/ page. Every word is taken from an allowed source; nothing is new:
+//   suite, who, h1, intro: the old site's industry suites, as already on these pages; the three added 2026-12-04
+//     (Banking & Finance, Dairy, NGO / Social workers) have no suite name (suite: null) and take their words from
+//     the product pages named in their comments
+//   lc: the name inside a sentence, where lower-casing the name would be wrong (default: name.toLowerCase())
 //   helps: [icon, use case, optional line]; the use case is from the Profile p. 8 [P], the old site's solution list
 //     (SOLUTIONS below) [S] or a finished product page [product]; the line is that product page's own words.
 //     A use case with no line on any source keeps its title only (no filler).
 //   products: the product pages that list this industry (PRODUCTS[].industries), most relevant first
 //   group: the /solutions/ group linked as "<group> solutions" (null: no group fits)
+//   awaiting: what the client still has to supply; shown as one "Awaiting from client" chip on the panel and page
 // No figures, no scale claims, no accreditation: the panels stay as short as the sources are.
+export const INDUSTRY_LIST = ['healthcare', 'banking-finance', 'manufacturing', 'education', 'water', 'dairy', 'ngo', 'energy', 'building'];
 export const INDUSTRIES = [
+  // 2026-12-04, new. The only source line is QMS p17 "Applications": "Banking: Banks, co-operative banks and NBFCs."
+  // (also the QMS page title "for hospitals, banks and offices"). No banking use cases anywhere else: thin, awaiting.
+  { slug: 'banking-finance', name: 'Banking & Finance', suite: null, icon: 'landmark',
+    products: ['queue-management-system'],
+    who: 'Banks, co-operative banks and NBFCs',                                                                            // QMS p17
+    h1: 'Queue management for banks and NBFCs',
+    intro: 'Sygnet QMS runs queues for banks, co-operative banks and NBFCs: tokens by kiosk, QR or WhatsApp, with one dashboard for every branch.',   // QMS p17 + one-liner
+    helps: [
+      ['users-round', 'Queue management', 'Tokens by kiosk, QR or WhatsApp, with one dashboard for every branch.'],       // QMS
+    ],
+    group: null, awaiting: 'Banking and finance use cases' },
+  // 2026-12-04, new: Dairy Connect, Smart Milk Vending and the /solutions/ Dairy group (the dairy items were on Agriculture).
+  // Dairy client rules apply: no capacities (so no "500 L"), costs, savings or dashboard figures.
+  { slug: 'dairy', name: 'Dairy', suite: null, icon: 'milk',
+    products: ['dairy-connect', 'smart-milk-vending'],
+    who: 'Dairies and cooperatives',                                                                                       // Dairy Connect eyebrow
+    h1: 'Milk ATMs, milk vending and dairy monitoring',
+    intro: 'Dairy Connect follows milk from collection to chilling, and Milk ATMs sell it around the clock with less manual work.',   // Agriculture intro; Dairy Connect lead
+    helps: [
+      ['milk', 'Community Milk ATM', 'Fixed installation for 24x7 community access.'],                                     // Dairy Connect
+      ['truck', 'Mobile Milk ATM', 'On-wheels milk distribution, anywhere, anytime.'],                                     // Dairy Connect
+      ['store', 'Smart milk vending', 'A chilled milk dispenser with card or Paytm payment and built-in hot water cleaning.'],   // Smart Milk Vending
+      ['snowflake', 'Bulk milk cooler monitoring'],                                                                        // S (Dairy)
+      ['warehouse', 'Milk collection center automation'],                                                                  // S (Dairy)
+    ],
+    group: 'Dairy' },
+  // 2026-12-04, new: the product pages written for NGOs and CSR teams (Water ATM, Rural Water Center, Napkin Vending)
+  { slug: 'ngo', name: 'NGO / Social workers', lc: 'NGOs and social workers', suite: null, icon: 'hand-heart',
+    products: ['water-atm', 'rural-water-center', 'napkin-vending'],
+    who: 'NGOs, foundations, trusts and CSR teams',                                                                        // Rural Water Center "partner with"; Water ATM
+    h1: 'Water, hygiene and impact reporting for NGOs',
+    intro: 'Water ATMs, Rural Water Centers and napkin vending, with online monitoring that helps NGOs track usage and measure impact.',   // Water ATM, RWC, Napkin leads
+    helps: [
+      ['droplet', 'Community Water ATMs', 'IoT monitoring, cashless payment and transparent reporting.'],                   // Water ATM
+      ['house', 'Rural Water Centers', 'A community water purification and distribution hub.'],                            // Rural Water Center
+      ['heart', 'Menstrual hygiene programmes', 'Track usage and measure the impact of a menstrual hygiene programme.'],    // Napkin Vending
+      ['users', 'NGO dashboard', 'Track impact, usage and community benefits in real time.'],                              // Rural Water Center
+      ['clipboard-list', 'Transparent reporting', 'Detailed impact, usage and financial reports.'],                        // Water ATM
+    ],
+    group: null },
   { slug: 'healthcare', name: 'Healthcare', suite: 'Healthcare Connect', icon: 'hospital',
     products: ['nurse-call-system', 'queue-management-system'],
     who: 'Hospitals, clinics and diagnostic centres',
@@ -1176,7 +1260,8 @@ export const INDUSTRIES = [
       ['zap', 'Utility monitoring'],                                                                                     // P
     ],
     group: null },   // 2026-11-20: "Cross-industry" removed (client: it is not an industry)
-  { slug: 'building', name: 'Building', suite: 'Building Connect', icon: 'building-2',
+  // 2026-12-04: listed as "Smart Building" (the slug, and so /industries/building/, is unchanged)
+  { slug: 'building', name: 'Smart Building', suite: 'Building Connect', icon: 'building-2',
     products: ['school-bell-pa-system', 'queue-management-system', 'energy-monitoring'],
     who: 'Facility managers, campuses and commercial buildings',
     h1: 'Monitoring and control for buildings',
@@ -1229,6 +1314,11 @@ export const INDUSTRIES = [
     group: null },
 ];
 export const industryBySlug = Object.fromEntries(INDUSTRIES.map(i => [i.slug, i]));
+// the nine listed, in the client's order; every other industry page is hidden (built, linked from product pages only)
+export const LISTED_INDUSTRIES = INDUSTRY_LIST.map(s => industryBySlug[s]);
+export const HIDDEN_INDUSTRIES = INDUSTRIES.filter(i => !INDUSTRY_LIST.includes(i.slug));
+// the name inside a sentence ("Sygnet solutions for smart building", "... for NGOs and social workers")
+export const industryLc = i => i.lc || i.name.toLowerCase();
 
 // ---------------------------------------------------------------- solutions (old /solutions, cleaned)
 // link: the product page that covers it
@@ -1390,15 +1480,15 @@ export const COMPANY = {
 const slugOf = g => g.toLowerCase().replace(/[^a-z]+/g, '-');
 export const HOME = {
   products: { eyebrow: 'Products', href: '/products/', h2: 'Start with one and add the rest as you grow, all on Sygnet IoT Connect.',
-    intro: 'Hospitals, schools, mills, water projects, dairies and retail. Each product carries the Sygnet name and runs on Sygnet IoT Connect.',
+    intro: 'Hospitals, schools, vending, factories and warehouses. Each product carries the Sygnet name and runs on Sygnet IoT Connect.',
     moreLabel: 'Also in the range' },
   platform: { eyebrow: 'Platform', href: '/platform/', h2: 'One platform under every product.', muted: 'Five layers, from the device to AI.',
     intro: 'Connect any device, collect its data, automate at the edge and run industry apps on top, in the cloud or on your own servers.' },
   sections: [
     // the industry explorer (pages.mjs industryExplorer), the same component as /industries/
     { id: 'industries', eyebrow: 'Industries', href: '/industries/', layout: 'tabs', ground: 'mist',
-      h2: 'Nine industries, one platform.', intro: 'Each suite bundles the Sygnet products and monitoring solutions that industry asks for most.',
-      note: 'Also serving logistics and hospitality.' },
+      h2: 'Nine industries, one platform.', intro: 'Each suite bundles the Sygnet products and monitoring solutions that industry asks for most.' },
+      // 2026-12-04 client: the "Also serving logistics and hospitality." note removed from Home (still on /industries/)
     { id: 'hardware', eyebrow: 'Hardware', href: '/hardware/', layout: 'feature', ground: 'white', img: 'hw-industrial-controller',
       h2: 'IoT hardware, and custom boards built to order.',
       intro: 'Controllers, sensor nodes, gateways and edge devices made for Sygnet IoT Connect, plus custom-designed hardware, from PCB design and firmware through to certification and production.',

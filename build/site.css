@@ -352,7 +352,6 @@ html:not([data-motion="off"]) .card--link:hover { background: color-mix(in oklab
 .win__bar { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--w-line); font-size: 13px; color: var(--w-mut); }
 .win__dots { display: inline-flex; gap: 6px; } .win__dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--w-line); }
 .win__title { color: var(--w-ink); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-.win__tag { margin-left: auto; padding: 2px 8px; border-radius: 999px; font-size: 12px; white-space: nowrap; background: color-mix(in oklab, #94cddd 40%, transparent); color: inherit; }
 .win__body { padding: 16px; }
 .win p { margin: 0; font-size: 13px; color: var(--w-mut); }
 .win .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--w-ok); margin-right: 8px; vertical-align: 1px; }
@@ -544,6 +543,7 @@ footer.closing > .wrap { row-gap: 0; }
 .footer__policies { display: inline-flex; gap: var(--s-5); }
 .footer__policies a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); }
 .footer__legal .credit { color: var(--muted); }
+.footer__legal .credit a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 1023px) { .footer__grid > * { grid-column: 1 / -1; } }
 @media (max-width: 767px) {
   .closing__cta { padding-bottom: var(--s-6); }
@@ -680,6 +680,13 @@ main > section.hero.hero--form .hero-visual { flex: none; height: auto; min-heig
 @media (max-width: 1199px) { .pgrid--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 1023px) { .pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 639px) { .pgrid, .pgrid--4 { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); } }
+/* seven cards (Products page, Home): equal cards, an incomplete last row centred instead of left-aligned;
+   four across from 1200px (4 + 3), three below (3 + 3 + 1), two from 1023px, one from 639px */
+.pgrid--7 { --pg-gap: var(--s-5); display: flex; flex-wrap: wrap; justify-content: center; gap: var(--pg-gap); }
+.pgrid--7 > li { flex: 0 0 calc((100% - 2 * var(--pg-gap)) / 3); }
+@media (min-width: 1200px) { .pgrid--7 > li { flex-basis: calc((100% - 3 * var(--pg-gap)) / 4); } }
+@media (max-width: 1023px) { .pgrid--7 > li { flex-basis: calc((100% - var(--pg-gap)) / 2); } }
+@media (max-width: 639px) { .pgrid--7 { --pg-gap: var(--s-4); } .pgrid--7 > li { flex-basis: 100%; } }
 
 .pcard { --c: 18px; --i: 1px; --ic: calc(var(--c) - 0.586px);
   position: relative; isolation: isolate; display: flex; flex-direction: column; gap: var(--s-4); width: 100%; padding: var(--s-5);
@@ -695,6 +702,9 @@ main > section.hero.hero--form .hero-visual { flex: none; height: auto; min-heig
   background: var(--pc-mist);
   clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); }
 .pcard__media > img { grid-area: 1 / 1; width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+/* a group card (Vending machines): its products' own cut-outs side by side, bottoms aligned */
+.pcard__media--set { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: var(--s-3); align-items: end; }
+.pcard__media--set > img { grid-area: auto; object-position: center bottom; }
 .pcard__tag { position: absolute; z-index: 1; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 5px; padding: 3px 9px; border-radius: 999px;
   font: 500 12px/1.3 var(--font-text); letter-spacing: .02em; white-space: nowrap; background: #ffffff; color: #1e2762; box-shadow: 0 0 0 1px var(--pc-line); }
 /* no picture yet: Sky to Mist, the logo's hexagon and the product's line icon in Indigo, one "awaited" chip */
@@ -1379,6 +1389,13 @@ html:not([data-motion="off"]) .bv__tab:hover { background: var(--bv-line-hover);
 .bv--ncs .bv__panel { grid-template-areas: "text media" "parts parts"; row-gap: var(--s-7); }
 .bv--ncs .bv__media { padding: 48px 32px 28px; }
 @media (min-width: 1024px) { .bv--ncs .bv__media { position: relative; top: auto; } }   /* the parts sit under it: no sticky */
+/* tier capacity: a line under the name on each tier card, and a chip beside the name in the open panel (Indigo, 10:1 or more) */
+.bv__tcap { margin-top: 2px; font: 500 13px/1.2 var(--font-text); color: var(--brand-indigo); }
+.nhead { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2) var(--s-3); margin: 0 0 var(--s-3); }
+.nhead .bv__name { margin: 0; }
+.ncap { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border: 1px solid var(--bv-line); border-radius: 999px; background: var(--bv-mist);
+  font: 600 13px/1.2 var(--font-text); color: var(--brand-indigo); white-space: nowrap; }
+.ncap .ico { flex: none; width: 16px; height: 16px; color: var(--action); }
 .nwire { display: inline-flex; align-items: center; gap: var(--s-2); margin: 0 0 var(--s-6); padding: 8px 14px; border-radius: 999px; background: var(--bv-mist); font-weight: 500; color: var(--brand-indigo); }
 .nwire .ico { flex: none; width: 18px; height: 18px; color: var(--action); }
 .nkf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-4) var(--s-5); margin: 0 0 var(--s-6); padding: 0; list-style: none; }
@@ -1419,9 +1436,12 @@ html:not([data-motion="off"]) .bv__tab:hover { background: var(--bv-line-hover);
   .bv__tabs--3 .bv__tab { flex-basis: min(42vw, 168px); }
 }
 
-/* typical set-ups: four white cards; the note says the tier is chosen at the demo */
+/* typical set-ups, inside each tier panel under its components: that tier's own cards on Mist (the panel is white),
+   equal height per row; 4 across from 1024px, 2 from 480px, stacked below */
+.nsetup { margin-top: var(--s-7); }
+.bv .nsetup h3.bv__label { margin: 0 0 var(--s-4); }
 .nset { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-3); margin: 0; padding: 0; list-style: none; }
-.nset li { --c: var(--cut-sm); display: flex; flex-direction: column; gap: 4px; padding: var(--s-6) var(--s-5); background: #ffffff;
+.nset li { --c: var(--cut-sm); display: flex; flex-direction: column; gap: 4px; padding: var(--s-6) var(--s-5); background: var(--bv-mist);
   clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); }
 .nset .bben__ico { margin-bottom: var(--s-3); }
 .nset__t { font: 600 13px/1.2 var(--font-text); letter-spacing: .14em; text-transform: uppercase; color: var(--action); }
@@ -1456,7 +1476,6 @@ html:not([data-motion="off"]) .bv__tab:hover { background: var(--bv-line-hover);
 .cocard, .cvm__card, .coparts li, .coten li, .cotog, .coapp__grid li, .coprods a {
   --c: var(--cut-sm);
   clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); }
-.bintro__former { margin: var(--s-5) 0 0; font-size: var(--t-small); color: var(--muted); }
 
 /* the logo's hexagon (outline) round a line icon: Mist inside, Signal Blue edge, Indigo icon */
 .cohex { position: relative; display: grid; place-items: center; flex: none; width: 52px; height: 56px; color: var(--brand-indigo); }
@@ -1623,7 +1642,7 @@ main > section.section.coend { padding-top: 0; }
 /* ------------------------------------------------------------ queue management page (/products/queue-management-system/, pages.mjs qmsPage)
    The bell page's intro (.bintro), viewer (.bv, three tier cards .bv__tabs--3), steps (.dsteps), strip (.bstr), point
    lists (.nkf) and comparison (.compare--bell, .dcmp). Its own parts: the feature blocks (.qf), small screens drawn in
-   HTML (tagged "Illustrative screen"), the two closing cards (.qcards) and the sector cards (.qsec). Text on white:
+   HTML (untagged), the two closing cards (.qcards) and the sector cards (.qsec). Text on white:
    Indigo 11:1, muted #3f4a78 7.9:1, Signal Blue #3a66c4 5.2:1; screen greys #56618a 6.3:1 on white. */
 .bv--qms + .bstr { margin-top: var(--s-5); }
 .bv--qms .bv__media { padding: 52px 36px 28px; }
@@ -1844,7 +1863,7 @@ main > section.section.coend { padding-top: 0; }
 /* ------------------------------------------------------------ textile page (/products/textile-connect/, pages.mjs textilePage)
    The bell page's intro (.bintro), viewer (.bv, twice: four layers, then seven value-chain stages), lists (.bben, .bstr,
    .dlist, .dcard, .dmon) and the closing line (.bline). Its own parts: the flow chips under the heading, the hexagon
-   icon (.tchex), the screens drawn in HTML (tagged "Illustrative screen", states only), the solution, ROI and why grids,
+   icon (.tchex), the screens drawn in HTML (untagged, states only), the solution, ROI and why grids,
    and the focus-area table (sticky head; one card per row below 640px). Text on white: Indigo 11:1, muted #3f4a78
    7.9:1, Signal Blue #3a66c4 5.2:1; status pills 5.6:1 or more. */
 /* hero: Monitor > Analyse > Optimise > Profit */
@@ -2300,7 +2319,7 @@ html:not([data-motion="off"]) .hs--mist .hs__btn:hover { background: color-mix(i
 .hmc__t b { font: 600 16px/1.3 var(--font-text); color: var(--brand-indigo); overflow-wrap: anywhere; }
 .hmc__t small { font-size: 14.5px; line-height: 1.4; color: var(--p-muted); overflow-wrap: anywhere; }
 
-/* Products: the product card grid, then the rest of the range as one plain line of links under a hairline */
+/* Products: the picture cards, then the products still awaiting content as one plain line of links under a hairline */
 .hrange { display: grid; gap: var(--s-3); margin-top: var(--s-7); padding-top: var(--s-5); border-top: 1px solid var(--bv-line); }
 .hrange__label { margin: 0; font: 600 13px/1.2 var(--font-text); letter-spacing: .12em; text-transform: uppercase; color: var(--p-muted); }
 .hrange__list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0 var(--s-6); }
@@ -2514,7 +2533,7 @@ html[data-motion="off"] .rv-wait { opacity: 1; transform: none; transition: none
   clip-path: polygon(var(--c) 0, calc(100% - var(--c)) 0, 100% var(--c), 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, var(--c) 100%, 0 calc(100% - var(--c)), 0 var(--c)); }
 .ix__tab::before { content: ""; position: absolute; z-index: -1; inset: var(--i); background: #ffffff;
   clip-path: polygon(var(--ic) 0, calc(100% - var(--ic)) 0, 100% var(--ic), 100% calc(100% - var(--ic)), calc(100% - var(--ic)) 100%, var(--ic) 100%, 0 calc(100% - var(--ic)), 0 var(--ic)); }
-.ix__tname { font: 600 15px/1.25 var(--font-text); color: inherit; white-space: nowrap; }
+.ix__tname { font: 600 15px/1.25 var(--font-text); color: inherit; text-wrap: balance; overflow-wrap: break-word; }   /* 2026-12-04: wraps, for "NGO / Social workers" */
 .ix__tico, .ix__hex { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 40px; color: var(--brand-indigo); }
 .ix__tico > *, .ix__hex > * { grid-area: 1 / 1; }
 .ix__tico .hmc__hex, .ix__hex .hmc__hex { width: 100%; height: 100%; fill: color-mix(in oklab, var(--brand-sky) 26%, #ffffff); stroke: color-mix(in oklab, var(--brand-blue) 55%, #ffffff); stroke-width: 1.2; stroke-linejoin: round; }
@@ -2531,7 +2550,7 @@ html[data-motion="off"] .rv-wait { opacity: 1; transform: none; transition: none
 }
 @media (min-width: 1200px) {
   .ix__tabs { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); overflow: visible; padding-bottom: 0; }
-  .ix__tabs--links { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .ix__tabs--links { grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); }   /* --n: 8 on a listed page, 9 on a hidden one */
   .ix__tab { flex: none; }
 }
 
@@ -2771,3 +2790,26 @@ html:has(#custom-hardware-form:target) { scroll-padding-top: 0; }
 .hwf__req { margin-left: 2px; color: var(--error, #b42318); font-weight: 600; }
 .hwf__form :is(input, textarea) { min-height: 44px; }
 @media (min-width: 1024px) { .hwf__text { position: sticky; top: calc(var(--nav) + var(--s-6)); } }
+
+/* ---------------------------------------------------------------- minimal product page (2026-12-04)
+   Machine monitoring, Warehouse management, Production line monitoring: the centred intro only (name, one line,
+   Request a demo, one "Awaiting from client" chip) until the client sends content. */
+.bmin .btn-row { margin: 0 0 var(--s-5); }
+.bmin__soon { justify-content: center; }
+
+
+/* ---------------------------------------------------------------- industries, 2026-12-04
+   The nine listed industries (data.mjs INDUSTRY_LIST). An industry still awaiting client content shows one
+   "Awaiting from client" chip: in the panel's action row, and under the buttons on its own page. */
+.ix__await { padding: 8px 14px; }
+.ix__await--hero { justify-content: center; margin-top: var(--s-5); }
+/* Company: the industry strip is links (44px tall); the pill look is unchanged */
+.copills--links li { padding: 0; }
+.copills--links a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px; color: inherit; text-decoration: none; border-radius: inherit; }
+.copills--links a:focus-visible { outline: 2px solid var(--p-action); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { .copills--links li { transition: border-color 150ms var(--ease); } .copills--links li:hover { border-color: var(--brand-indigo); } }
+/* product industries: one slim row of industry chips at the end of every product page (layout.mjs prodIndustries) */
+main > section.section.pind { padding: var(--s-7) 0; border-top: 1px solid var(--bv-line); }
+.pind__in { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-3) var(--s-5); }
+.pind__h { margin: 0; font: 600 13px/1.2 var(--font-text); letter-spacing: .14em; text-transform: uppercase; color: var(--p-muted); }
+.pind .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-2); }

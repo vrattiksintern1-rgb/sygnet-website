@@ -1,7 +1,7 @@
 // The page shell shared by every page: head (SEO + share tags), the fixed light header with its mega
 // panels, and the closing footer (close row, company line, link groups, legal row with the Vrattiks credit).
-import { SITE, PRODUCTS, INDUSTRIES, BROCHURE_URL } from './data.mjs';
-import { esc, url, CHEV, btn, icon, WA_ICON, socialLinks } from './ui.mjs';
+import { SITE, PRODUCTS, INDUSTRIES, INDUSTRY_LIST, LISTED_INDUSTRIES, BROCHURE_URL, LISTED } from './data.mjs';
+import { esc, url, CHEV, btn, icon, WA_ICON, socialLinks, industryLinks } from './ui.mjs';
 import { BRAND } from './brand.mjs';
 
 // fonts are self-hosted (build/fonts): Nulshock Bold, the brand kit's primary face, for h1/h2 headings; Jost, the
@@ -34,18 +34,18 @@ const ROOT = `<style>
 const LOGO = `<img src="/img/brand/sygnet-logo.svg" alt="Sygnet IoT Connect" width="230" height="70">`;
 const LOGO_WHITE = `<img src="/img/brand/sygnet-logo-white.svg" alt="Sygnet IoT Connect" width="230" height="70">`;
 
-const priority = PRODUCTS.filter(p => p.tier === 'priority');
-const secondary = PRODUCTS.filter(p => p.tier === 'secondary');
+// products with a brochure (the three minimal pages have none yet: data.mjs brochure: false)
+const BROCHURED = PRODUCTS.filter(p => p.brochure !== false);
 // a dropdown is one plain column of link names (a small card on desktop, a list in the phone sheet;
 // /assets/nav-dropdown.js opens it and keeps aria-expanded and the menu keys)
 const menuList = links => links.map(([h, x]) => `<a role="menuitem" href="${h}">${esc(x)}</a>`).join('');
 
 const NAV = [
   { key: 'home', label: 'Home', href: '/' },
-  { key: 'products', label: 'Products', href: '/products/', menu: menuList([
-    ...[...priority, ...secondary].map(p => [url.product(p.slug), p.short]), ['/products/', 'All products']]) },
-  { key: 'industries', label: 'Industries', href: '/industries/', menu: menuList([
-    ...INDUSTRIES.map(i => [url.industry(i.slug), i.name]), ['/industries/', 'All industries']]) },
+  // 2026-12-04: Products is a plain link to the All products page (no dropdown, no product list in the header)
+  { key: 'products', label: 'Products', href: '/products/' },
+  // 2026-12-04: Industries is a plain link to the Industries page too (no dropdown, no industry list in the header)
+  { key: 'industries', label: 'Industries', href: '/industries/' },
   // 2026-11-20: Developer and Resources removed with their pages; "Smart edge hardware" moved from Platform to Solutions
   { key: 'platform', label: 'Platform', href: '/platform/' },
   { key: 'solutions', label: 'Solutions', href: '/solutions/', menu: menuList([
@@ -85,8 +85,8 @@ ${items}
 
 // footer link groups: <details> so a phone shows four short rows; a wider screen opens them all (script below)
 const FOOT = [
-  ['Products', [...priority.map(p => [url.product(p.slug), p.short]), ['/products/', 'All products']]],
-  ['Industries', INDUSTRIES.map(i => [url.industry(i.slug), i.name])],
+  ['Products', LISTED.map(p => [url.product(p.slug), p.short])],   // 2026-12-04 client: no "All products" link in the footer
+  ['Industries', LISTED_INDUSTRIES.map(i => [url.industry(i.slug), i.name])],   // the nine listed (data.mjs INDUSTRY_LIST)
   ['Platform & solutions', [['/platform/', 'Sygnet IoT Connect'], ['/solutions/', 'Solutions'], ['/hardware/', 'Custom-designed hardware']]],
   ['Company', [['/company/', 'About us'], ['/case-studies/', 'Case studies'], ['/partners/', 'Partner program'], ['/contact/', 'Contact']]],
 ];
@@ -127,7 +127,7 @@ function footer(close) {
       <div class="footer__legal">
         <span>&copy; ${SITE.year} ${SITE.legal}</span>
         <span class="footer__policies"><a href="/privacy-policy/">Privacy policy</a><a href="/terms-and-conditions/">Terms &amp; conditions</a></span>
-        <span class="credit">${SITE.credit}</span>
+        <span class="credit">${esc(SITE.credit).replace('Vrattiks', `<a href="${SITE.creditUrl}" target="_blank" rel="noopener">Vrattiks</a>`)}</span>
       </div>
     </div>
   </div>
@@ -171,7 +171,7 @@ fs.forEach(function(a){a.addEventListener('blur',tick)});document.addEventListen
 // products; data-files holds each product's BROCHURE_URL and the chosen one is downloaded. `pick` preselects a product
 // (an industry page passes its first product).
 // site.css "brochure dialog".
-const brochureFiles = () => JSON.stringify(Object.fromEntries(PRODUCTS.map(p => [p.slug, (BROCHURE_URL[p.slug] || '').trim()])));
+const brochureFiles = () => JSON.stringify(Object.fromEntries(BROCHURED.map(p => [p.slug, (BROCHURE_URL[p.slug] || '').trim()])));
 const brochureDialog = (p, pick = '') => `<dialog class="bdlg" id="brochure" aria-labelledby="bdlg-h">
 <form class="form--card bform" method="dialog" novalidate data-endpoint="" ${p ? `data-file="${esc((BROCHURE_URL[p.slug] || '').trim())}" data-product="${esc(p.name)}"` : `data-files="${esc(brochureFiles())}"`}>
   <button class="bdlg__x" type="button" data-brochure-close aria-label="Close">${icon('x')}</button>
@@ -180,7 +180,7 @@ const brochureDialog = (p, pick = '') => `<dialog class="bdlg" id="brochure" ari
     <h2 id="bdlg-h">${p ? esc(p.name) : 'Download a product brochure'}</h2>
     <p class="t-small muted">${p ? 'Tell us who you are and the brochure downloads straight away.' : 'Choose a product, tell us who you are and the brochure downloads straight away.'}</p>
   </div>
-  ${p ? `<input type="hidden" name="product" value="${esc(p.slug)}">` : `<div class="field field--full"><label for="b-product">Brochure for</label><select id="b-product" name="product" required aria-describedby="b-product-err"><option value="">Choose a product</option>${PRODUCTS.map(o => `<option value="${esc(o.slug)}"${o.slug === pick ? ' selected' : ''}>${esc(o.name)}</option>`).join('')}</select><p class="field__error" id="b-product-err" hidden>Choose the product you want the brochure for.</p></div>`}
+  ${p ? `<input type="hidden" name="product" value="${esc(p.slug)}">` : `<div class="field field--full"><label for="b-product">Brochure for</label><select id="b-product" name="product" required aria-describedby="b-product-err"><option value="">Choose a product</option>${BROCHURED.map(o => `<option value="${esc(o.slug)}"${o.slug === pick ? ' selected' : ''}>${esc(o.name)}</option>`).join('')}</select><p class="field__error" id="b-product-err" hidden>Choose the product you want the brochure for.</p></div>`}
   <div class="field"><label for="b-name">Your name</label><input id="b-name" name="name" type="text" autocomplete="name" required aria-describedby="b-name-err"><p class="field__error" id="b-name-err" hidden>Write your name.</p></div>
   <div class="field"><label for="b-email">Work email</label><input id="b-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="b-email-err"><p class="field__error" id="b-email-err" hidden>Write an email address with an @, like name@company.com.</p></div>
   <div class="field"><label for="b-phone">Mobile number</label><input id="b-phone" name="mobile" type="tel" autocomplete="tel" inputmode="tel" pattern="[+]?[0-9][0-9 \\-]{8,16}[0-9]" required aria-describedby="b-phone-err"><p class="field__error" id="b-phone-err" hidden>Write a mobile number of at least 10 digits, like +91 98765 43210.</p></div>
@@ -212,9 +212,18 @@ if(!file)return later();
 if(file.charAt(0)==='/'&&file.charAt(1)!=='/'){sub.disabled=true;fetch(file,{method:'HEAD'}).then(function(r){sub.disabled=false;r.ok?get():later()},function(){sub.disabled=false;later()})}
 else get()})})()</script>`;
 
+// a product page's industries (PRODUCTS[].industries): one slim row of chips under the page, before the footer.
+// The nine listed industries come first, in the client's order; then any hidden one (Retail, Agriculture, Smart City),
+// so their kept pages stay linked from the products they belong to (client, 2026-12-04). site.css "product industries".
+const indOrder = s => { const k = INDUSTRY_LIST.indexOf(s); return k < 0 ? INDUSTRY_LIST.length + INDUSTRIES.findIndex(i => i.slug === s) : k; };
+const prodIndustries = p => !p || !p.industries || !p.industries.length ? '' : `<section class="section pind" aria-labelledby="pind-h"><div class="wrap pind__in">
+<h2 class="pind__h" id="pind-h">Industries</h2><div class="chips">${industryLinks([...p.industries].sort((a, b) => indOrder(a) - indOrder(b)))}</div>
+</div></section>`;
+
 export function page({ path, title, desc, type = 'product', nav, body, moments = [], close, noindex = false, glassNav = false }) {
   const canonical = SITE.domain + path;
-  const product = PRODUCTS.find(p => path === url.product(p.slug));
+  const product = BROCHURED.find(p => path === url.product(p.slug));
+  const anyProduct = PRODUCTS.find(p => path === url.product(p.slug));
   const industry = INDUSTRIES.find(i => path === url.industry(i.slug));
   const pick = industry && industry.products && industry.products[0] || '';
   const pre = moments.length ? `<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
@@ -265,6 +274,7 @@ ${pre}
 ${header(nav, glassNav)}
 <main id="top">
 ${body}
+${prodIndustries(anyProduct)}
 </main>
 ${footer(close)}
 ${brFloat(product || null)}

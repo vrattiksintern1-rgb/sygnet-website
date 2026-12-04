@@ -40,4 +40,4 @@ On Vercel, `vercel.json` runs the build and serves `site/` (the repo root has no
 Designer's master logo SVGs (the site uses vector paths extracted from BrandKit (1).pdf), confirmation of the four colour values (the kit prints #293681 under every swatch),
 a Nulshock web licence if the display face should appear on the site, written permission to name the hospitals from the NCS catalog, certificate copies,
 model-wise specifications, product photographs to replace the catalog renders, case studies, team, founding year, social links, the street address,
-confirmation of the NCS tier-to-bed-size mapping and the "Formerly Resonent" line, legal review of Privacy and Terms, and a form service account (the demo form falls back to email).
+confirmation of the NCS tier-to-bed-size mapping, legal review of Privacy and Terms, and a form service account (the demo form falls back to email).

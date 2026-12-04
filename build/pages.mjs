@@ -1,11 +1,9 @@
 // Every page of the site, rendered from data.mjs through the shared shell (layout.mjs).
 import { readFileSync } from 'node:fs';
-import { SITE, CATALOG, PRODUCTS, INDUSTRIES, SOLUTIONS, SOLUTION_COUNT, SOLUTION_GROUP_ICONS, SOLUTION_ICONS, LAYERS, DEV, SECURITY, HARDWARE, HW_QUALITIES, ENGINEERING, TIERS, CERTS, CERTS_NOTE, HOSPITALS, COMPANY, HOME, productBySlug, industryBySlug } from './data.mjs';
+import { SITE, CATALOG, PRODUCTS, INDUSTRIES, SOLUTIONS, SOLUTION_COUNT, SOLUTION_GROUP_ICONS, SOLUTION_ICONS, LAYERS, DEV, SECURITY, HARDWARE, HW_QUALITIES, ENGINEERING, TIERS, CERTS, CERTS_NOTE, HOSPITALS, COMPANY, HOME, VENDING, LISTED, LISTED_INDUSTRIES, industryLc, productBySlug, industryBySlug } from './data.mjs';
 import { esc, url, btn, demoBtn, brochureBtn, socialLinks, section, head, card, productGrid, productCard, slot, chipSoon, checks, faq, specs, productLinks, industryLinks, WINDOWS, SCENES, ARROW, WA_ICON, icon, shot, eyebrow, brandTile } from './ui.mjs';
 import { page } from './layout.mjs';
 
-const priority = PRODUCTS.filter(p => p.tier === 'priority');
-const secondary = PRODUCTS.filter(p => p.tier === 'secondary');
 const spanFor = n => (n % 3 === 0 ? 4 : n % 4 === 0 ? 3 : n === 2 ? 6 : 4);
 // a row of cards whose rows are all full: 5 = 3 + 2, 7 = 4 + 3, else one span for all
 function cardRow(items) {
@@ -13,8 +11,6 @@ function cardRow(items) {
   const spans = n === 5 ? [4, 4, 4, 6, 6] : n === 7 ? [3, 3, 3, 3, 4, 4, 4] : n === 10 ? [4, 4, 4, 4, 4, 4, 3, 3, 3, 3] : items.map(() => spanFor(n));
   return `<div class="grid grid--cards">${items.map((it, i) => card({ ...it, span: spans[i] })).join('')}</div>`;
 }
-// product cards: one family (ui.mjs productCard); chips are the card's category labels
-const industryChips = (p, n = 2) => p.industries.map(sl => industryBySlug[sl].name).slice(0, n);
 
 // ---------------------------------------------------------------- heroes
 function heroSplit({ notice, h1, lead, actions, visual, cls = '' }) {
@@ -229,12 +225,15 @@ const layerFlow = () => `<ol class="pflow">${LAYERS.map(([n, t], k) => `<li clas
 
 function homeIntros() {
   const P = HOME.products, L = HOME.platform;
+  // 2026-12-04 (client): the listed products with a picture as cards, one full row; the ones still awaiting content
+  // (no picture) as one slim row of links under them, so Home shows no empty placeholder cards. /products/ keeps all 7 cards.
+  const pics = LISTED.filter(p => p.card || p.cards), more = LISTED.filter(p => !(p.card || p.cards));
   const products = `<section class="section hs hs--grid hs--white" id="products" aria-labelledby="products-h"><div class="wrap"><div class="hs__grid">
   ${hsHead('products', P)}
   <div class="hs__body">
-    <ul class="pgrid pgrid--${priority.length}" role="list">${priority.map((p, k) => productCard(p, industryChips(p)).replace('<li>', `<li${rv(k % 3)}>`)).join('')}</ul>
-    <div class="hrange"><p class="hrange__label" id="range-l">${esc(P.moreLabel)}</p>
-    <ul class="hrange__list" aria-labelledby="range-l">${secondary.map((p, k) => `<li${rv(k)}><a href="${url.product(p.slug)}">${icon(p.icon)}<span>${esc(p.short)}</span>${ARROW}</a></li>`).join('')}</ul></div>
+    <ul class="pgrid pgrid--${pics.length}" role="list">${pics.map((p, k) => productCard(p).replace('<li>', `<li${rv(k % 4)}>`)).join('')}</ul>
+    ${more.length ? `<div class="hrange"><p class="hrange__label" id="range-l">${esc(P.moreLabel)}</p>
+    <ul class="hrange__list" aria-labelledby="range-l">${more.map((p, k) => `<li${rv(k)}><a href="${url.product(p.slug)}">${icon(p.icon)}<span>${esc(p.short)}</span>${ARROW}</a></li>`).join('')}</ul></div>` : ''}
   </div>
   ${hsAct(P)}
 </div></div></section>`;
@@ -279,19 +278,41 @@ ${homeRevealScript}
 }
 
 // ---------------------------------------------------------------- products
-// All products: a short centred intro and one grid of every product card, in the header menu's order (ui.mjs productCard:
-// picture or hexagon, name, one line, link). No filters, no chips, no related-products block.
-const NUM_WORD = { 10: 'Ten', 11: 'Eleven', 12: 'Twelve' };
-function productsIndex() {
-  const all = [...priority, ...secondary];
-  const n = NUM_WORD[all.length] || String(all.length);
-  const body = `<section class="section bintro hero--brand" data-enter aria-labelledby="hero-h"><div class="wrap">
+// All products (2026-12-04): a short centred intro and one grid of exactly the seven listed cards (data.mjs LISTED, the
+// footer's order; ui.mjs productCard: picture or hexagon, name, one line, link). No filters, no chips, no related block.
+// Five product pages are built but not listed here (data.mjs, above VENDING).
+const listingIntro = (h1, lead) => `<section class="section bintro hero--brand" data-enter aria-labelledby="hero-h"><div class="wrap">
   <p class="eyebrow">Products</p>
-  <h1 id="hero-h">All Sygnet products</h1>
-  <p class="t-lead">${n} products for hospitals, schools, mills, water projects, dairies and retail. Each carries the Sygnet name and runs on Sygnet IoT Connect.</p>
-</div></section>
-${section({ id: 'all', cls: 'pall' }, `<h2 id="all-h" class="sr-only">Every Sygnet product</h2>${productGrid(all)}`)}`;
-  return page({ path: '/products/', nav: 'products', title: 'Sygnet IoT products: nurse call, queue management, bells, water ATM and vending', desc: `All ${n.toLowerCase()} Sygnet IoT products: NCS nurse call, QMS queue management, school bell and PA, Water ATM, Rural Water Center, Textile Connect, Energy Monitoring, Dairy Connect and vending machines.`, body });
+  <h1 id="hero-h">${esc(h1)}</h1>
+  <p class="t-lead">${esc(lead)}</p>
+</div></section>`;
+function productsIndex() {
+  const body = `${listingIntro('All Sygnet products', 'Products for hospitals, schools, vending, factories and warehouses. Each carries the Sygnet name.')}
+${section({ id: 'all', cls: 'pall' }, `<h2 id="all-h" class="sr-only">Every Sygnet product</h2>${productGrid(LISTED)}`)}`;
+  return page({ path: '/products/', nav: 'products', title: 'Sygnet IoT products: nurse call, queue management, bell and PA, vending and monitoring', desc: 'Sygnet IoT products: nurse call, queue management, bell and PA, vending machines (Water ATM, Napkin Vending, Smart Milk Vending), machine monitoring, warehouse management and production line monitoring.', body });
+}
+
+// Vending machines (2026-12-04): the All products page's style for the three vending product cards; each links to
+// its own product page, which is unchanged
+function vendingIndex() {
+  const list = VENDING.items.map(s => productBySlug[s]);
+  const body = `${listingIntro(VENDING.name, VENDING.one)}
+${section({ id: 'all', cls: 'pall' }, `<h2 id="all-h" class="sr-only">Sygnet vending machines</h2>${productGrid(list)}`)}`;
+  return page({ path: url.product(VENDING.slug), nav: 'products', title: 'Sygnet vending machines: Water ATM, Napkin Vending and Smart Milk Vending', desc: 'Sygnet IoT vending machines: Water ATM, Napkin Vending and Smart Milk Vending.', body });
+}
+
+// Machine monitoring, Warehouse management, Production line monitoring (layout 'minimal'): no content from the client
+// yet, so only the centred hero: name, one neutral line, Request a demo, one "Awaiting from client" chip. Nothing else.
+function minimalPage(p) {
+  const demo = `/contact/?product=${p.slug}`;
+  const body = `<section class="section bintro bmin hero--brand" data-enter aria-labelledby="hero-h"><div class="wrap">
+  <p class="eyebrow">Products</p>
+  <h1 id="hero-h">${esc(p.name)}</h1>
+  <p class="t-lead">${esc(p.lead)}</p>
+  <div class="btn-row">${btn(demo, 'Request a demo')}</div>
+  ${slot('Product details', 'Awaiting from client', 'bmin__soon')}
+</div></section>`;
+  return page({ path: url.product(p.slug), nav: 'products', title: p.title, desc: p.desc, body, close: { href: demo } });
 }
 
 function productPage(p) {
@@ -348,7 +369,6 @@ const bellApp = () => `<div class="bapp" role="img" aria-label="Illustration of 
     <ul class="bapp__list">${BAPP_ROWS.map(([t, f]) => `<li><span class="bapp__bell">${icon('bell')}</span><b>${t}</b><span class="bapp__file">${icon('music')}${f}</span></li>`).join('')}</ul>
     <div class="bapp__nav"><span class="is-on">${icon('house')}Home</span><span>${icon('megaphone')}Announce</span><span>${icon('settings')}Settings</span></div>
   </div></div>
-  <span class="shot__tag">Illustrative screen</span>
 </div>`;
 // the viewer's behaviour; without it the five panels stay stacked and the model row stays hidden
 const bellScript = `<script>(function(){
@@ -405,7 +425,7 @@ function bellPage(p) {
       <div class="bv__best"><span class="bv__best-ico">${BHEX}${icon('school')}</span><div><h3 class="bv__label">Best for</h3><p>${esc(m.best)}</p></div></div>
       <div class="btn-row">${btn(demo, 'Request a demo')}${brochureBtn()}</div>
     </div>
-    <div class="bv__media" style="${bellCap(m.img)}">${bellImg(m.img, { eager: i === 0 })}<span class="shot__tag">Product render</span></div>
+    <div class="bv__media" style="${bellCap(m.img)}">${bellImg(m.img, { eager: i === 0 })}</div>
   </article>`;
   const tab = m => `<a class="bv__tab" href="#${m.id}" id="tab-${m.id}" role="tab" aria-controls="${m.id}" aria-selected="false" tabindex="-1">
       <span class="bv__thumb">${bellImg(m.img, { alt: '' })}</span><span class="bv__tcode">${esc(m.code)}</span><span class="bv__tname">${esc(m.name)}</span></a>`;
@@ -423,7 +443,7 @@ function bellPage(p) {
   const [speaker, app] = p.ecosystem;
   const ecoCard = (e, media) => `<article class="card span-6 m-nolift beco">${media}<h3>${esc(e.title)}</h3><p>${esc(e.text)}</p>${checks(e.features)}</article>`;
   const ecosystem = section({ id: 'ecosystem' }, `${head('ecosystem', 'Complete ecosystem.', 'Speakers and an app that work across the range.')}
-<div class="grid grid--cards">${ecoCard(speaker, `<div class="beco__media beco__media--shot">${bellImg(speaker.img)}<span class="shot__tag">Product render</span></div>`)}${ecoCard(app, `<div class="beco__media beco__media--app">${bellApp()}</div>`)}</div>`);
+<div class="grid grid--cards">${ecoCard(speaker, `<div class="beco__media beco__media--shot">${bellImg(speaker.img)}</div>`)}${ecoCard(app, `<div class="beco__media beco__media--app">${bellApp()}</div>`)}</div>`);
 
   const benefits = section({ id: 'benefits' }, `${head('benefits', 'Benefits of the whole range.', 'What every school gets from Sygnet bells.')}
 <ul class="bben">${p.benefits.map(([ic, t, x]) => `<li><span class="bben__ico">${icon(ic)}</span><span><b>${esc(t)}</b><span>${esc(x)}</span></span></li>`).join('')}</ul>
@@ -438,8 +458,8 @@ function bellPage(p) {
 <thead><tr><th scope="col">Feature</th>${M.map(m => `<th scope="col"><a class="cmp-h" href="#${m.id}" data-bv-go="${m.id}"><span class="cmp-h__code">${esc(m.code)}</span><span class="cmp-h__name">${esc(m.name)}</span></a></th>`).join('')}</tr></thead>
 <tbody>${c.rows.map(([f, v]) => `<tr><th scope="row">${esc(f)}</th>${v.map(b => `<td>${b ? yes : no}</td>`).join('')}</tr>`).join('')}
 <tr class="cmp-best"><th scope="row">Best for</th>${M.map(m => `<td>${esc(m.bestShort)}</td>`).join('')}</tr></tbody></table></div>
-<p class="compare__note">${esc(c.note)}</p>
-<p class="babout">${esc(p.about)}</p>`);
+${c.note ? `<p class="compare__note">${esc(c.note)}</p>` : ''}
+${p.about ? `<p class="babout">${esc(p.about)}</p>` : ''}`);
 
   const body = `${intro}\n${viewer}\n${bellScript}\n${ecosystem}\n${benefits}\n${compare}`;
   return page({ path: url.product(p.slug), nav: 'products', title: p.title, desc: p.desc, body,
@@ -450,12 +470,12 @@ function bellPage(p) {
 // Built from the School Bell & PA page's parts: the centred intro (.bintro), the model viewer (.bv, bellScript:
 // two panels, #community and #mobile, both in the HTML so the page reads in full without script), the benefit list
 // (.bben), the strip (.bstr), the closing line (.bline) and the comparison (.compare--bell). Then the catalogue's
-// sections in its order. Screens are drawn in HTML and tagged "Illustrative screen": states only, no figures.
+// sections in its order. Screens are drawn in HTML and untagged: states only, no figures.
 // site.css "dairy page".
 const DHEX = '<svg class="dfut__hex" viewBox="0 0 104 112" aria-hidden="true"><path d="M52 3 100 30.5v51L52 109 4 81.5v-51z"/></svg>';
 const dItems = (list, cls = '') => `<ul class="bben${cls ? ' ' + cls : ''}">${list.map(([ic, t, x]) => `<li><span class="bben__ico">${icon(ic)}</span><span><b>${esc(t)}</b><span>${esc(x)}</span></span></li>`).join('')}</ul>`;
 const dStrip = (list, label, cls = '') => `<ul class="bstr${cls ? ' ' + cls : ''}" aria-label="${esc(label)}">${list.map(([ic, t]) => `<li>${icon(ic)}<span>${esc(t)}</span></li>`).join('')}</ul>`;
-const winBar = title => `<div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span class="win__title">${esc(title)}</span><span class="win__tag">Illustrative screen</span></div>`;
+const winBar = title => `<div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span class="win__title">${esc(title)}</span></div>`;
 // a status written out with its own icon, so it never rests on colour
 const ATM_ST = { ok: ['circle-check', 'Online'], low: ['triangle-alert', 'Low milk'], door: ['lock-open', 'Door open'] };
 const atmSt = k => `<em class="atm__st atm__st--${k}">${icon(ATM_ST[k][0])}${ATM_ST[k][1]}</em>`;
@@ -476,7 +496,6 @@ const machinePhone = () => `<div class="bapp" role="img" aria-label="Illustratio
     <p class="mdet__alert">${icon('triangle-alert')}Low milk stock</p>
     <ul class="mdet">${MDET.map(([ic, t, v]) => `<li>${icon(ic)}<span>${t}</span><b>${v}</b></li>`).join('')}</ul>
   </div></div>
-  <span class="shot__tag">Illustrative screen</span>
 </div>`;
 
 function dairyPage(p) {
@@ -503,7 +522,7 @@ function dairyPage(p) {
       <div class="bv__best"><span class="bv__best-ico">${BHEX}${icon('map-pin')}</span><div><h3 class="bv__label">Locations</h3><p>${esc(m.where)}</p></div></div>
       <div class="btn-row">${btn(demo, 'Request a demo')}${brochureBtn()}</div>
     </div>
-    <div class="bv__media" style="${bellCap(m.img)}">${bellImg(m.img, { eager: i === 0 })}<span class="shot__tag">Product render</span></div>
+    <div class="bv__media" style="${bellCap(m.img)}">${bellImg(m.img, { eager: i === 0 })}</div>
   </article>`;
   const tab = m => `<a class="bv__tab" href="#${m.id}" id="tab-${m.id}" role="tab" aria-controls="${m.id}" aria-selected="false" tabindex="-1">
       <span class="bv__thumb">${bellImg(m.img, { alt: '' })}</span><span class="bv__ttext"><span class="bv__tcode">${esc(m.code)}</span><span class="bv__tname">${esc(m.tab)}</span></span></a>`;
@@ -554,7 +573,7 @@ ${head('command', 'Centralized command center.', 'The RSMS dashboard.')}
 
   const quality = section({ id: 'quality' }, `${head('quality', 'Milk quality assurance.', 'Designed to keep milk fresh.')}
 <div class="dq">
-  <div class="dq__media">${bellImg('dairy-tank-cut')}<span class="shot__tag">Product render</span></div>
+  <div class="dq__media">${bellImg('dairy-tank-cut')}</div>
   ${dItems(p.quality, 'bben--2')}
 </div>`);
 
@@ -576,8 +595,8 @@ ${dItems(p.environment)}`);
 <div class="compare compare--bell compare--dairy" tabindex="0" role="region" aria-labelledby="compare-h"><table>
 <thead><tr><th scope="col">Parameter</th><th scope="col"><span class="cmp-h cmp-h--static"><span class="cmp-h__code">Traditional</span><span class="cmp-h__name">Booths, vendors, home delivery</span></span></th><th scope="col"><span class="cmp-h cmp-h--static"><span class="cmp-h__code">Sygnet Milk ATM</span><span class="cmp-h__name">Automated, connected</span></span></th></tr></thead>
 <tbody>${c.rows.map(([f, t, s]) => `<tr><th scope="row">${esc(f)}</th>${cell(t, false)}${cell(s, true)}</tr>`).join('')}</tbody></table></div>
-<p class="compare__note">${esc(c.note)}</p>
-<p class="babout">${esc(p.about)}</p>`);
+${c.note ? `<p class="compare__note">${esc(c.note)}</p>` : ''}
+${p.about ? `<p class="babout">${esc(p.about)}</p>` : ''}`);
 
   const body = `${intro}\n${viewer}\n${bellScript}\n${how}\n${pay}\n${monitor}\n${command}\n${quality}\n${env}\n${future}\n${compare}`;
   return page({ path: url.product(p.slug), nav: 'products', title: p.title, desc: p.desc, body,
@@ -608,33 +627,39 @@ function ncsPage(p) {
   const features = `<ul class="nkf">${p.features.map(([ic, t, x]) => `<li><span class="nkf__ico">${icon(ic)}</span><span><b>${esc(t)}</b><span>${esc(x)}</span></span></li>`).join('')}</ul>`;
   const part = key => {
     const [name, img] = p.parts[key];
-    return `<li class="npart"><span class="npart__media">${bellImg(img)}${CATALOG[img].render ? '<span class="npart__tag">Render</span>' : ''}</span><span class="npart__t">${esc(name)}</span></li>`;
+    return `<li class="npart"><span class="npart__media">${bellImg(img)}</span><span class="npart__t">${esc(name)}</span></li>`;
   };
   const cols = n => (n % 4 === 0 || n === 7 ? 4 : 3);
   const groups = m => m.groups.map(([label, keys]) => `<h3 class="bv__label">${esc(label)}</h3>
       <ul class="nparts__grid" style="--n: ${cols(keys.length)}">${keys.map(part).join('')}</ul>`).join('\n      ');
 
+  // the tier's typical set-ups, under its components: cumulative by bed capacity, the first m.setups of the four
+  const setups = m => `<div class="nsetup">
+      <h3 class="bv__label">Typical set-ups</h3>
+      <ul class="nset">${p.setups.slice(0, m.setups).map(([ic, t, beds, x]) => `<li><span class="bben__ico">${icon(ic)}</span><span class="nset__t">${esc(t)}</span><b>${esc(beds)}</b><span class="nset__x">${esc(x)}</span></li>`).join('')}</ul>
+    </div>`;
   const panel = (m, i) => `<article class="bv__panel${i === 0 ? ' is-active' : ''}" id="${m.id}">
     <div class="bv__text">
       <p class="bv__code">${esc(m.code)}</p>
-      <h2 class="bv__name" id="${m.id}-h">${esc(m.name)}</h2>
+      <div class="nhead"><h2 class="bv__name" id="${m.id}-h">${esc(m.name)}</h2><span class="ncap">${icon('bed-double')}${esc(m.beds)}</span></div>
       <p class="bv__line">${esc(m.line)}</p>
       ${wired}
       <h3 class="bv__label">Key features</h3>
       ${features}
       <div class="btn-row">${btn(demo, 'Request a demo')}${brochureBtn()}</div>
     </div>
-    <div class="bv__media" style="${ncsCap(m.img)}">${bellImg(m.img, { eager: i === 0 })}<span class="shot__tag">Product render</span></div>
+    <div class="bv__media" style="${ncsCap(m.img)}">${bellImg(m.img, { eager: i === 0 })}</div>
     <div class="nparts">
       ${groups(m)}
       ${m.note ? `<p class="compare__note">${esc(m.note)}</p>` : ''}
+      ${setups(m)}
     </div>
   </article>`;
   const tab = m => `<a class="bv__tab" href="#${m.id}" id="tab-${m.id}" role="tab" aria-controls="${m.id}" aria-selected="false" tabindex="-1">
-      <span class="bv__thumb">${bellImg(m.img, { alt: '' })}</span><span class="bv__ttext"><span class="bv__tcode">${esc(m.code)}</span><span class="bv__tname">${esc(m.name)}</span></span></a>`;
-  const viewer = `<section class="section bv-sec" id="tiers" aria-label="The three NCS tiers">
+      <span class="bv__thumb">${bellImg(m.img, { alt: '' })}</span><span class="bv__ttext"><span class="bv__tcode">${esc(m.code)}</span><span class="bv__tname">${esc(m.name)}</span><span class="bv__tcap">${esc(m.beds)}</span></span></a>`;
+  const viewer = `<section class="section bv-sec" id="tiers" aria-label="The three NCS models">
 <div class="wrap"><div class="bv bv--ncs" data-bv>
-  <div class="bv__tabs bv__tabs--3" role="tablist" aria-label="Choose a tier" hidden>
+  <div class="bv__tabs bv__tabs--3" role="tablist" aria-label="Choose a model" hidden>
     ${M.map(tab).join('\n    ')}
   </div>
   <div class="bv__stage">
@@ -642,10 +667,6 @@ function ncsPage(p) {
   </div>
 </div></div>
 </section>`;
-
-  const setups = section({ id: 'setups' }, `${head('setups', 'Typical set-ups.', 'Four reference wards.')}
-<ul class="nset">${p.setups.map(([ic, t, beds, x]) => `<li><span class="bben__ico">${icon(ic)}</span><span class="nset__t">${esc(t)}</span><b>${esc(beds)}</b><span class="nset__x">${esc(x)}</span></li>`).join('')}</ul>
-<p class="compare__note">Which tier suits which ward size is confirmed with you during the demo.</p>`);
 
   const how = section({ id: 'how' }, `${head('how', 'How a call works.', 'From the bed to the record.')}
 <ol class="dsteps dsteps--4">${p.how.map(([ic, t, x], k) => `<li><span class="bben__ico">${icon(ic)}</span><span class="dsteps__n">0${k + 1}</span><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ol>`);
@@ -663,23 +684,23 @@ function ncsPage(p) {
   const cell = v => v === false
     ? `<td><span class="dcmp dcmp--n">${icon('minus')}<span>No</span></span></td>`
     : `<td><span class="dcmp dcmp--y">${icon('check')}<span>${esc(v === true ? 'Yes' : v)}</span></span></td>`;
-  const compare = section({ id: 'compare' }, `${head('compare', 'Compare the three tiers.', 'Select a tier to open it above.')}
+  const compare = section({ id: 'compare' }, `${head('compare', 'Compare the three models.', 'Select a model to open it above.')}
 <div class="compare compare--bell compare--ncs" tabindex="0" role="region" aria-labelledby="compare-h"><table>
 <thead><tr><th scope="col">Component</th>${M.map(m => `<th scope="col"><a class="cmp-h" href="#${m.id}" data-bv-go="${m.id}"><span class="cmp-h__code">${esc(m.name)}</span><span class="cmp-h__name">${esc(m.code)}</span></a></th>`).join('')}</tr></thead>
 <tbody>${c.rows.map(([f, v]) => `<tr><th scope="row">${esc(f)}</th>${v.map(cell).join('')}</tr>`).join('')}</tbody></table></div>
-<p class="compare__note">${esc(c.note)}</p>
-<p class="babout">${esc(p.about)}</p>`);
+${c.note ? `<p class="compare__note">${esc(c.note)}</p>` : ''}
+${p.about ? `<p class="babout">${esc(p.about)}</p>` : ''}`);
 
-  const body = `${intro}\n${viewer}\n${bellScript}\n${setups}\n${how}\n${benefits}\n${trust}\n${compare}`;
+  const body = `${intro}\n${viewer}\n${bellScript}\n${how}\n${benefits}\n${trust}\n${compare}`;
   return page({ path: url.product(p.slug), nav: 'products', title: p.title, desc: p.desc, body,
-    close: { h2: 'See Sygnet nurse call on your ward', line: 'Tell us about your wards and we will walk you through the three tiers.', label: 'Request a demo', href: demo } });
+    close: { h2: 'See Sygnet nurse call on your ward', line: 'Tell us about your wards and we will walk you through the three models.', label: 'Request a demo', href: demo } });
 }
 
 // ---------------------------------------------------------------- Queue Management System (p.layout 'qms')
 // The School Bell & PA page's structure: centred intro (.bintro), the viewer (.bv, bellScript) with three tiers
 // (#lite, #professional, #enterprise; all three panels in the HTML so the page reads in full without script), the
 // customer journey (.dsteps), the feature blocks (.qf: words beside a device picture or a small screen drawn in HTML
-// and tagged "Illustrative screen"), where it is used, and the comparison last (.compare--bell; its column heads
+// and untagged), where it is used, and the comparison last (.compare--bell; its column heads
 // open that tier above). Screens carry sample tokens only: no waiting times, counts, ratings or names.
 // Client rules: three tiers only; no "Challenge" or "Why Sygnet" slide; no related products; no invented figures.
 // site.css "queue management page".
@@ -692,7 +713,6 @@ const qPhone = (label, inner) => `<div class="bapp qph" role="img" aria-label="$
     <div class="bapp__status"><span>9:41</span><span class="bapp__sig">${icon('wifi')}</span></div>
     ${inner}
   </div></div>
-  <span class="shot__tag">Illustrative screen</span>
 </div>`;
 const qWin = (key, title, label, inner, dark = false) => `<div class="win win--${key}${dark ? ' win--dark' : ''}" role="img" aria-label="${esc(label)}">${winBar(title)}<div class="win__body">${inner}</div></div>`;
 // one feature block: words left, picture or screen right (flip swaps them on wide screens)
@@ -722,7 +742,6 @@ const QS = {
     <div class="qnote__m"><span class="qnote__ico">${icon('message-square-text')}</span><span><b>SMS · Token issued</b><span>Your token ${TK[0]} for OPD is confirmed.</span></span></div>
     <div class="qnote__m"><span class="qnote__ico qnote__ico--wa">${icon('message-circle')}</span><span><b>WhatsApp · Queue position</b><span>Your turn is near. Please come to the waiting area.</span></span></div>
     <div class="qnote__m"><span class="qnote__ico">${icon('mail')}</span><span><b>Email · Counter called</b><span>Token ${TK[0]} has been called. Please go to your counter.</span></span></div>
-    <span class="shot__tag">Illustrative screen</span>
   </div>`,
   display: () => qWin('qdisp', 'Waiting hall · Display', 'Illustration of a queue display: now serving C-27 at counter 2, next C-28, missed C-19, waiting C-29 to C-31, and a space for your own video or message', `
     <div class="qdisp">
@@ -776,7 +795,7 @@ function qmsPage(p) {
       <div class="bv__best"><span class="bv__best-ico">${BHEX}${icon('target')}</span><div><h3 class="bv__label">Best for</h3><p>${esc(m.best)}</p></div></div>
       <div class="btn-row">${btn(demo, 'Request a demo')}${brochureBtn()}</div>
     </div>
-    <div class="bv__media" style="${bellCap(m.img)}">${bellImg(m.img, { eager: i === 0 })}<span class="shot__tag">Product render</span></div>
+    <div class="bv__media" style="${bellCap(m.img)}">${bellImg(m.img, { eager: i === 0 })}</div>
   </article>`;
   const tab = m => `<a class="bv__tab" href="#${m.id}" id="tab-${m.id}" role="tab" aria-controls="${m.id}" aria-selected="false" tabindex="-1">
       <span class="bv__thumb">${bellImg(m.img, { alt: '' })}</span><span class="bv__ttext"><span class="bv__tcode">${esc(m.name)}</span><span class="bv__tname">${esc(m.tab)}</span></span></a>`;
@@ -796,7 +815,7 @@ ${dStrip(p.strengths, 'Across all three tiers')}
   const journey = section({ id: 'journey' }, `${head('journey', 'The complete customer journey.', 'Seven steps, one platform.')}
 <ol class="dsteps dsteps--7">${p.journey.map(([ic, t, x], k) => `<li><span class="bben__ico">${icon(ic)}</span><span class="dsteps__n">0${k + 1}</span><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ol>`);
 
-  const shotBox = (id, cls = '') => `<div class="qf__shot${cls ? ' ' + cls : ''}">${bellImg(id)}<span class="shot__tag">Product render</span></div>`;
+  const shotBox = (id, cls = '') => `<div class="qf__shot${cls ? ' ' + cls : ''}">${bellImg(id)}</div>`;
 
   const join = section({ id: 'join' }, `${head('join', 'Join the queue, any way.', 'Tokens, a virtual queue and appointments.')}
 <div class="qfs">
@@ -827,7 +846,7 @@ ${qBlock({ id: 'feedback', n: '06', title: 'Customer feedback', lead: 'Understan
   const counter = section({ id: 'counter' }, `${head('counter', 'Run counters and branches.', 'The console, the branches and the reports.')}
 <div class="qfs">
 ${qBlock({ id: 'console', n: '07', title: 'Counter console', lead: 'The operator dashboard that runs each counter, with a jump token for exceptions.',
-    body: `${qPoints(p.console)}<div class="qf__pad"><span class="qf__shot qf__shot--pad">${bellImg('qms-callpad')}</span><p><b>QMS Lite</b> counters use the Sygnet call pad.<small>Product render</small></p></div>`,
+    body: `${qPoints(p.console)}<div class="qf__pad"><span class="qf__shot qf__shot--pad">${bellImg('qms-callpad')}</span><p><b>QMS Lite</b> counters use the Sygnet call pad.</p></div>`,
     media: QS.console() })}
 ${qBlock({ id: 'branches', n: '08', title: 'Multi-branch management', lead: 'Centralised control of every site from one platform.', flip: true,
     body: `${qLabel('Manage')}${qPoints(p.branches)}${qItems(p.branchTools, 'qi--chips')}`,
@@ -857,8 +876,8 @@ ${qBlock({ id: 'reports', n: '09', title: 'Reports and analytics', lead: 'Daily,
 <thead><tr><th scope="col">Tier</th>${M.map(m => `<th scope="col"><a class="cmp-h" href="#${m.id}" data-bv-go="${m.id}"><span class="cmp-h__code">${esc(m.name)}</span><span class="cmp-h__name">${esc(m.tab)}</span></a></th>`).join('')}</tr></thead>
 <tbody>${c.rows.map(([f, v]) => `<tr><th scope="row">${esc(f)}</th>${v.map(cell).join('')}</tr>`).join('')}
 <tr class="cmp-tbc"><th scope="row">${esc(c.pending[0])}</th><td colspan="3"><span class="chip-soon">To be confirmed with the client</span><span class="cmp-tbc__x">${esc(c.pending[1])}</span></td></tr></tbody></table></div>
-<p class="compare__note">${esc(c.note)}</p>
-<p class="babout">${esc(p.about)}</p>`);
+${c.note ? `<p class="compare__note">${esc(c.note)}</p>` : ''}
+${p.about ? `<p class="babout">${esc(p.about)}</p>` : ''}`);
 
   const body = `${intro}\n${viewer}\n${bellScript}\n${journey}\n${join}\n${inform}\n${counter}\n${more}\n${sectors}\n${compare}`;
   return page({ path: url.product(p.slug), nav: 'products', title: p.title, desc: p.desc, body,
@@ -870,7 +889,7 @@ ${qBlock({ id: 'reports', n: '09', title: 'Reports and analytics', lead: 'Daily,
 // (#production, #energy, #utility, #business), the twelve solutions, a second viewer for the seven value-chain stages
 // (#spinning ... #garment) with the factory utilities, ERP and BI, the ROI levers, why choose, and the focus-area
 // table last. Both viewers keep every panel in the HTML (stacked without script). All visuals are screens drawn in
-// HTML and tagged "Illustrative screen": states and shapes only, never a figure. Client rules in data.mjs.
+// HTML and untagged: states and shapes only, never a figure. Client rules in data.mjs.
 // site.css "textile page".
 // a status written out with its icon, so it never rests on colour alone
 const TC_ST = { ok: 'circle-check', warn: 'triangle-alert', stop: 'circle-x', off: 'minus' };
@@ -1039,7 +1058,7 @@ ${dItems(p.erpTrio, 'tctrio')}`);
 <div class="compare compare--tc" role="region" aria-labelledby="compare-h"><table role="table">
 <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Focus area</th><th scope="col" role="columnheader">Sygnet solution</th><th scope="col" role="columnheader">Business benefit</th></tr></thead>
 <tbody role="rowgroup">${p.focus.map(([a, s, b]) => `<tr role="row"><th scope="row" role="rowheader">${esc(a)}</th><td role="cell" data-label="Sygnet solution"><span class="tcsolc">${icon('hexagon')}${esc(s)}</span></td><td role="cell" data-label="Business benefit"><span class="dcmp dcmp--y">${icon('check')}<span>${esc(b)}</span></span></td></tr>`).join('')}</tbody></table></div>
-<p class="babout">${esc(p.about)}</p>`);
+${p.about ? `<p class="babout">${esc(p.about)}</p>` : ''}`);
 
   const body = `${intro}\n${viewer}\n${tcViewerScript}\n${solutions}\n${chain}\n${erp}\n${roi}\n${why}\n${compare}`;
   return page({ path: url.product(p.slug), nav: 'products', title: p.title, desc: p.desc, body,
@@ -1051,7 +1070,7 @@ ${dItems(p.erpTrio, 'tctrio')}`);
 // (#kiosk) and the Water ATM Panel (#panel), both in the HTML so the page reads in full without script; then the
 // catalogue's sections in its order and the roles table last (.compare--tc, one card per row on a phone). Parts reused:
 // .tcsol/.tchex cards, .bben lists, .dsteps, .dwatch pills and .lcards on the Indigo band, .tcroi cards, .dmon panel,
-// .dcard, .tcst status pills, .plist. The monitoring screen is drawn in HTML, tagged "Illustrative screen", states
+// .dcard, .tcst status pills, .plist. The monitoring screen is drawn in HTML, untagged, states
 // only. Client rules: no pricing, no SDG icons or colours, no catalogue figures except the p10 planning estimate shown
 // with its assumption. site.css "water ATM page".
 const waList = list => `<ul class="walist">${list.map(([ic, t, x]) => `<li>${icon(ic)}<b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ul>`;
@@ -1094,7 +1113,7 @@ function waterPage(p) {
       ${m.monitor ? `<h3 class="bv__label">${esc(m.monitorLabel)}</h3>${checks(m.monitor)}` : ''}
       <div class="btn-row">${btn(demo, 'Request a demo')}${brochureBtn()}</div>
     </div>
-    <div class="bv__media" style="${ncsCap(m.img)}">${bellImg(m.img, { eager: i === 0 })}<span class="shot__tag">Product render</span></div>
+    <div class="bv__media" style="${ncsCap(m.img)}">${bellImg(m.img, { eager: i === 0 })}</div>
   </article>`;
   const tab = m => `<a class="bv__tab" href="#${m.id}" id="tab-${m.id}" role="tab" aria-controls="${m.id}" aria-selected="false" tabindex="-1">
       <span class="bv__thumb">${bellImg(m.img, { alt: '' })}</span><span class="bv__ttext"><span class="bv__tcode">${esc(m.code)}</span><span class="bv__tname">${esc(m.tab)}</span></span></a>`;
@@ -1196,7 +1215,7 @@ ${dItems(p.trust, 'bben--4 watrust')}
 // where the source has real rows to compare (the Rural Water Center), else a "How it works" strip or a "Where it fits"
 // list, then the closing "Request a demo" band (layout.mjs). Each of these pages has ONE product, so the view is a single
 // large panel with no selector cards and no script (it reads the same without JS). A product with no clean picture shows
-// the brand's hexagon illustration instead, with one tag. Screens are drawn in HTML, tagged "Illustrative screen", and
+// the brand's hexagon illustration instead, with one tag. Screens are drawn in HTML, untagged, and
 // carry sample states only (Online, Good, Healthy), never figures. site.css "last product pages".
 const ILLHEX = '<svg class="bvill__hex" viewBox="0 0 104 112" aria-hidden="true"><path d="M52 3 100 30.5v51L52 109 4 81.5v-51z"/><path d="M52 15 89.6 36.6v38.8L52 97 14.4 75.4V36.6z"/></svg>';
 const centredIntro = (p, demo) => `<section class="section bintro wa-intro hero--brand" data-enter aria-labelledby="hero-h"><div class="wrap">
@@ -1207,10 +1226,10 @@ const centredIntro = (p, demo) => `<section class="section bintro wa-intro hero-
   ${p.tagline ? `<p class="watag">${esc(p.tagline[0])}<span>${esc(p.tagline[1])}</span></p>` : ''}
   <div class="btn-row">${btn(demo, 'Request a demo')}${brochureBtn()}</div>
 </div></section>`;
-// the picture: the product's cut-out on Mist with its "Product render" tag, or the hexagon illustration with one tag
+// the picture: the product's cut-out on Mist (no tag: client removed the "Product render" tags 2026-12-04), or the hexagon illustration with one tag
 // ("Awaiting from client" as the Sky chip, any other word as the plain tag)
 const oneMedia = v => v.img
-  ? `<div class="bv__media" style="${ncsCap(v.img)}">${bellImg(v.img, { eager: true })}<span class="shot__tag">Product render</span></div>`
+  ? `<div class="bv__media" style="${ncsCap(v.img)}">${bellImg(v.img, { eager: true })}</div>`
   : `<div class="bv__media bv__media--ill" role="img" aria-label="${esc(v.illLabel)}">${ILLHEX}<span class="bvill__ico">${icon(v.ill)}</span><span class="${/^Awaiting/.test(v.illTag) ? 'chip-soon bvill__tag' : 'shot__tag'}">${esc(v.illTag)}</span></div>`;
 const oneView = (label, inner, media) => `<section class="section bv-sec" id="product" aria-label="${esc(label)}">
 <div class="wrap"><div class="bv bv--one">
@@ -1356,7 +1375,7 @@ ${fitCards(p.expertise)}
 <div class="compare compare--tc compare--rw" role="region" aria-labelledby="compare-h"><table role="table">
 <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Area</th>${cols.map(t => `<th scope="col" role="columnheader">${t}</th>`).join('')}</tr></thead>
 <tbody role="rowgroup">${c.rows.map(([a, t, r]) => `<tr role="row"><th scope="row" role="rowheader">${esc(a)}</th><td role="cell" data-label="${cols[0]}"><span class="dcmp dcmp--n">${icon('x')}<span>${esc(t)}</span></span></td><td role="cell" data-label="${cols[1]}"><span class="dcmp dcmp--y">${icon('check')}<span>${esc(r)}</span></span></td></tr>`).join('')}</tbody></table></div>
-<p class="compare__note">${esc(c.note)}</p>`);
+${c.note ? `<p class="compare__note">${esc(c.note)}</p>` : ''}`);
 
   const body = [centredIntro(p, demo), oneView(p.name, inner, oneMedia(v)), how, architecture, access, monitoring, matters, benefits, csr, metrics, partners, why, compare].join('\n');
   return page({ path: url.product(p.slug), nav: 'products', title: p.title, desc: p.desc, body,
@@ -1364,7 +1383,7 @@ ${fitCards(p.expertise)}
 }
 
 // ---------------------------------------------------------------- industries (site.css "industry explorer")
-// One component for Home and /industries/ (data.mjs INDUSTRIES): a selector row of nine cut-corner industry cards,
+// One component for Home and /industries/ (data.mjs LISTED_INDUSTRIES): a selector row of nine cut-corner industry cards,
 // then one panel: H3 and the intro, "Where Sygnet helps" (use-case cards), "Sygnet solutions for <industry>" (chips to
 // the product pages and the /solutions/ group), one "Request a demo" button and "Explore <industry>" (its own page).
 // The selector cards are plain links to #<slug>, so without script they jump to the panels, which all stack in the
@@ -1381,23 +1400,29 @@ function ixChips(i) {
   return `<ul class="ix__chips">${[...prods, ...grp].join('')}</ul>`;
 }
 const ixDemo = i => `/contact/?industry=${i.slug}`;
+const ixHasSols = i => i.products.length > 0 || !!i.group;
+// an industry with nothing (or little) from the client yet: one "Awaiting from client" chip (data.mjs awaiting)
+const ixAwait = (i, cls = '') => i.awaiting ? slot(i.awaiting, 'Awaiting from client', `ix__await${cls}`) : '';
+// a panel shows only the blocks its industry has content for: with no use cases and no products it is the
+// title, the intro line, Request a demo and the "Awaiting from client" chip (2026-12-04 client rule)
 function ixPanel(i, k) {
   return `<article class="ix__panel${k === 0 ? ' is-active' : ''}" id="${i.slug}" aria-labelledby="${i.slug}-h">
-    <div class="ix__head">${ixHex(i.icon)}<div><p class="ix__suite">${esc(i.suite)}</p><h3 id="${i.slug}-h">${esc(i.name)}</h3></div></div>
+    <div class="ix__head">${ixHex(i.icon)}<div>${i.suite ? `<p class="ix__suite">${esc(i.suite)}</p>` : ''}<h3 id="${i.slug}-h">${esc(i.name)}</h3></div></div>
     <p class="ix__intro">${esc(i.intro)}</p>
-    <div class="ix__helps"><h4 class="ix__label">Where Sygnet helps</h4>${ixCards(i)}</div>
-    <div class="ix__sols"><h4 class="ix__label">Sygnet solutions for ${esc(i.name.toLowerCase())}</h4>${ixChips(i)}</div>
-    <div class="ix__act">${btn(ixDemo(i), 'Request a demo')}<a class="ix__more" href="${url.industry(i.slug)}">Explore ${esc(i.name)}${ARROW}</a></div>
+    ${i.helps.length ? `<div class="ix__helps"><h4 class="ix__label">Where Sygnet helps</h4>${ixCards(i)}</div>` : ''}
+    ${ixHasSols(i) ? `<div class="ix__sols"><h4 class="ix__label">Sygnet solutions for ${esc(industryLc(i))}</h4>${ixChips(i)}</div>` : ''}
+    <div class="ix__act">${btn(ixDemo(i), 'Request a demo')}<a class="ix__more" href="${url.industry(i.slug)}">Explore ${esc(i.name)}${ARROW}</a>${ixAwait(i)}</div>
   </article>`;
 }
 const ixTab = i => `<a class="ix__tab" href="#${i.slug}" id="ixt-${i.slug}" aria-controls="${i.slug}">${ixHex(i.icon, 'ix__tico')}<span class="ix__tname">${esc(i.name)}</span></a>`;
+// 2026-12-04: the nine listed industries only (data.mjs INDUSTRY_LIST); hidden ones keep their own pages
 function industryExplorer() {
   return `<div class="ix" data-ix>
   <div class="ix__tabs" aria-label="Choose an industry">
-    ${INDUSTRIES.map(ixTab).join('\n    ')}
+    ${LISTED_INDUSTRIES.map(ixTab).join('\n    ')}
   </div>
   <div class="ix__stage">
-  ${INDUSTRIES.map(ixPanel).join('\n  ')}
+  ${LISTED_INDUSTRIES.map(ixPanel).join('\n  ')}
   </div>
 </div>`;
 }
@@ -1428,38 +1453,41 @@ addEventListener('hashchange',function(){var i=ids.indexOf(location.hash.slice(1
 function industriesIndex() {
   const body = `<section class="section bintro hero--brand" data-enter aria-labelledby="hero-h"><div class="wrap">
   <p class="eyebrow">Industries</p>
-  <h1 id="hero-h">Industry suites for hospitals, mills, water and cities</h1>
-  <p class="t-lead">Nine suites built on Sygnet IoT Connect. Each one bundles the Sygnet products and monitoring solutions that industry asks for most.</p>
+  <h1 id="hero-h">Nine industries, one platform</h1>
+  <p class="t-lead">Each industry brings together the Sygnet products and monitoring solutions it asks for most, on Sygnet IoT Connect.</p>
   <div class="btn-row">${demoBtn()}${btn('/solutions/', 'All solutions', 'secondary')}</div>
 </div></section>
 <section class="section ix-sec" id="explore" aria-labelledby="explore-h"><div class="wrap">
 ${head('explore', 'Choose your industry.', 'See where Sygnet helps.')}
 ${industryExplorer()}
-<p class="ix__note">Also serving logistics and hospitality.</p>
 </div></section>
 ${ixScript}`;
-  return page({ path: '/industries/', nav: 'industries', title: 'Industries: IoT suites for healthcare, manufacturing, water, energy and more', desc: 'Sygnet IoT industry suites for healthcare, manufacturing, water, energy, retail, buildings, agriculture, smart cities and education.', body,
+  // 2026-12-04: the "Also serving logistics and hospitality." note removed (client: exactly nine industries on this page)
+  return page({ path: '/industries/', nav: 'industries', title: 'Industries: IoT for healthcare, banking, manufacturing, education, water, dairy and more', desc: `Sygnet IoT for ${LISTED_INDUSTRIES.map(industryLc).join(', ').replace(/, ([^,]+)$/, ' and $1')}.`, body,
     close: { h2: 'Talk to us about your industry', line: 'Tell us what you run and we will walk you through the Sygnet products for it, on your own use case.', href: '/contact/?topic=industry' } });
 }
 
-// an industry's own page: the same parts as its panel, at full width, then the other eight as links
+// an industry's own page: the same parts as its panel, at full width, then the listed industries as links
+// (a listed page shows the other eight; a hidden page, data.mjs HIDDEN_INDUSTRIES, shows all nine)
+const lcFirst = t => t.charAt(0).toLowerCase() + t.slice(1);   // "Banks, ... NBFCs" -> "banks, ... NBFCs" (keeps the acronyms)
 function industryPage(i) {
-  const others = INDUSTRIES.filter(o => o.slug !== i.slug);
+  const others = LISTED_INDUSTRIES.filter(o => o.slug !== i.slug);
   const prods = i.products.map(s => productBySlug[s]);
   const body = `<section class="section bintro hero--brand" data-enter aria-labelledby="hero-h"><div class="wrap">
   ${ixHex(i.icon, 'ix__hex ix__hex--hero')}
-  <p class="eyebrow">${esc(i.suite)}</p>
+  <p class="eyebrow">${esc(i.suite || i.name)}</p>
   <h1 id="hero-h">${esc(i.h1)}</h1>
   <p class="t-lead">${esc(i.intro)}</p>
   <div class="btn-row">${btn(ixDemo(i), 'Request a demo')}${btn('/industries/', 'All industries', 'secondary')}</div>
+  ${ixAwait(i, ' ix__await--hero')}
 </div></section>
-${section({ id: 'helps', cls: 'ix-sec' }, `${head('helps', 'Where Sygnet helps.', `${i.who}.`)}${ixCards(i, ' ix__cards--page')}`)}
-${section({ id: 'solutions', cls: 'ix-sec' }, `${head('solutions', `Sygnet solutions for ${i.name.toLowerCase()}.`)}${productGrid(prods)}
-${i.group ? `<p class="ix__grp"><a class="ix__more" href="${solGroupLink(i)}">See the ${esc(i.group.toLowerCase())} monitoring solutions${ARROW}</a></p>` : ''}`)}
+${i.helps.length ? section({ id: 'helps', cls: 'ix-sec' }, `${head('helps', 'Where Sygnet helps.', `${i.who}.`)}${ixCards(i, ' ix__cards--page')}`) : ''}
+${ixHasSols(i) ? section({ id: 'solutions', cls: 'ix-sec' }, `${head('solutions', `Sygnet solutions for ${industryLc(i)}.`)}${prods.length ? productGrid(prods) : ''}
+${i.group ? `<p class="ix__grp"><a class="ix__more" href="${solGroupLink(i)}">See the ${esc(i.group.toLowerCase())} monitoring solutions${ARROW}</a></p>` : ''}`) : ''}
 ${i.slug === 'healthcare' ? trustBlock('proof') : ''}
-${section({ id: 'more', cls: 'ix-sec' }, `${head('more', 'Other industries.')}<nav class="ix__tabs ix__tabs--links" aria-label="Other industries">${others.map(o => `<a class="ix__tab" href="${url.industry(o.slug)}">${ixHex(o.icon, 'ix__tico')}<span class="ix__tname">${esc(o.name)}</span></a>`).join('')}</nav>`)}`;
-  return page({ path: url.industry(i.slug), nav: 'industries', title: `${i.suite}: ${i.h1}`, desc: `${i.suite} by Sygnet IoT for ${i.who.toLowerCase()}: ${prods.map(p => p.short).join(', ')}, on the Sygnet IoT Connect platform.`, body,
-    close: { h2: `Talk to us about ${i.name.toLowerCase()}`, href: ixDemo(i) } });
+${section({ id: 'more', cls: 'ix-sec' }, `${head('more', 'Other industries.')}<nav class="ix__tabs ix__tabs--links" style="--n: ${others.length}" aria-label="Other industries">${others.map(o => `<a class="ix__tab" href="${url.industry(o.slug)}">${ixHex(o.icon, 'ix__tico')}<span class="ix__tname">${esc(o.name)}</span></a>`).join('')}</nav>`)}`;
+  return page({ path: url.industry(i.slug), nav: 'industries', title: `${i.suite || i.name}: ${i.h1}`, desc: `${i.suite || i.name} by Sygnet IoT for ${lcFirst(i.who)}${prods.length ? `: ${prods.map(p => p.short).join(', ')},` : ','} on the Sygnet IoT Connect platform.`, body,
+    close: { h2: `Talk to us about ${industryLc(i)}`, href: ixDemo(i) } });
 }
 
 // ---------------------------------------------------------------- core pages
@@ -1476,7 +1504,7 @@ ${head('security', 'Security built in.', 'From the device to the dashboard.')}
 <div class="span-6 start-7">${slot('Security certifications and compliance details')}</div></div>
 </div></section>
 ${section({ id: 'build' }, `${head('build', 'Ready for enterprises.', 'Open interfaces and flexible deployment.')}${cardRow(DEV.map(([t, x]) => ({ title: t, text: x })))}
-<div class="stack-4" style="margin-top: var(--s-6)"><p class="t-label muted">Industry suites on the platform</p><div class="chips">${industryLinks(INDUSTRIES.map(i => i.slug))}</div><a class="link" href="/solutions/">See all ${SOLUTION_COUNT} solutions</a></div>`)}
+<div class="stack-4" style="margin-top: var(--s-6)"><p class="t-label muted">Industry suites on the platform</p><div class="chips">${industryLinks(LISTED_INDUSTRIES.map(i => i.slug))}</div><a class="link" href="/solutions/">See all ${SOLUTION_COUNT} solutions</a></div>`)}
 ${revealScript}
 `;
   return page({ path: '/platform/', nav: 'platform', title: 'Sygnet IoT Connect: IoT platform from device to cloud to AI', desc: 'Sygnet IoT Connect: device, edge, cloud, applications and AI layers, REST, MQTT and Webhooks, third-party integration, multi-tenant SaaS, white label, secure OTA, cloud or on-premise.', body });
@@ -1502,7 +1530,7 @@ const SOL_ROWS = [['utilities', 'Water, energy, buildings and factories', ['Wate
   ['sectors', 'Hospitals, dairies and farms', ['Healthcare', 'Dairy', 'Agriculture']]];
 const solLink = (href, text, cls = 'solp-a') => `<a class="${cls}" href="${href}">${text}</a>`;
 const solProdList = list => `<ul class="solp-prods">${list.map(p => `<li>${solLink(url.product(p.slug), esc(p.name))}${p.soon ? ' <span class="solp-soon">(coming soon)</span>' : ''}</li>`).join('')}</ul>`;
-const solPics = ids => ids ? `<figure class="solp-pics">${ids.map(id => bellImg(id)).join('')}<figcaption>Product render</figcaption></figure>` : '';
+const solPics = ids => ids ? `<figure class="solp-pics">${ids.map(id => bellImg(id)).join('')}</figure>` : '';
 
 function solRow(g, hTag = 'h3') {
   const id = solSlug(g.group), prods = solProducts(g), pics = SOL_RENDERS[g.group];
@@ -1616,10 +1644,13 @@ ${section({ id: 'tiers' }, `${head('tiers', 'Four tiers.', 'Grow from Bronze to 
 // Rebuilt 2026-11-20 from the Sygnet Profile (data.mjs COMPANY) on the bell page's parts: the centred intro (.bintro),
 // the lists (.bben, .bstr, .bline),
 // the Indigo band (.lcards) and the Sky placeholder (slot). The profile's Solution, Platform, Hardware and Contact
-// pages are not used here; one link row points to the site's own pages. "Formerly Resonent" appears on this page only.
+// pages are not used here; one link row points to the site's own pages. No "formerly" line (removed 2026-12-04).
 // site.css "company page".
 const coHex = (ic, cls = 'cohex') => `<span class="${cls}">${HEX}${icon(ic)}</span>`;
 const coPills = (list, label) => `<ul class="copills" aria-label="${esc(label)}">${list.map(([ic, t]) => `<li>${icon(ic)}<span>${esc(t)}</span></li>`).join('')}</ul>`;
+// 2026-12-04: the strip under "Let's build smarter operations together" is the nine listed industries, each a link
+// to its page (it was the Profile's five places: hospitals, factories, commercial buildings, warehouses, utilities)
+const coIndustries = () => `<ul class="copills copills--links" aria-label="Industries">${LISTED_INDUSTRIES.map(i => `<li><a href="${url.industry(i.slug)}">${icon(i.icon)}<span>${esc(i.name)}</span></a></li>`).join('')}</ul>`;
 const coHl = ([a, b, c]) => `${esc(a)}<span class="cvm__hl">${esc(b)}</span>${esc(c)}`;
 function company() {
   const C = COMPANY;
@@ -1628,7 +1659,6 @@ function company() {
   <h1 id="hero-h">Engineering the future of connected operations</h1>
   <p class="t-lead">${esc(SITE.line)}.</p>
   <div class="btn-row">${demoBtn()}${btn('/products/', 'See our products', 'secondary')}</div>
-  <p class="bintro__former">Formerly ${esc(SITE.formerly)}</p>
 </div></section>`;
 
   const about = section({ id: 'about' }, `${head('about', 'About Sygnet IoT.', 'A full stack IoT platform company.')}
@@ -1636,7 +1666,7 @@ function company() {
 ${coPills(C.strengths, 'Our strengths')}`);
 
   const purpose = `<section class="section ground-inverse band" id="purpose" aria-labelledby="purpose-h"><div class="wrap">
-${head('purpose', 'Vision, mission and purpose.', 'What Sygnet works towards.')}
+${head('purpose', 'What drives Sygnet.', 'Simpler IoT, smarter operations.')}
 <div class="cvm">
   <article class="cvm__card">${coHex('telescope', 'cvm__ico')}<h3 class="cvm__label">Vision</h3><p class="cvm__q">${coHl(C.vision)}</p></article>
   <article class="cvm__card">${coHex('target', 'cvm__ico')}<h3 class="cvm__label">Mission</h3><p class="cvm__q">${coHl(C.mission)}</p></article>
@@ -1663,7 +1693,7 @@ ${dStrip(C.promise, 'What we stand for')}`);
   const together = `<section class="section" id="together" aria-labelledby="together-h"><div class="wrap"><div class="cotog">
   <div class="cotog__copy"><div class="section-head"><h2 id="together-h">Let’s build smarter operations together.</h2></div>
   <p>Whether you’re looking to digitize a hospital, factory, commercial building, warehouse or utility infrastructure, Sygnet provides the technology foundation to accelerate your digital transformation journey.</p></div>
-  <div class="cotog__act">${coPills(C.sites, 'Places we connect')}<div class="btn-row">${demoBtn()}</div></div>
+  <div class="cotog__act">${coIndustries()}<div class="btn-row">${demoBtn()}</div></div>
 </div></div></section>`;
 
   const end = `<section class="section coend" aria-label="Explore and company facts"><div class="wrap">
@@ -1673,7 +1703,7 @@ ${slot('Company facts: founding year, team, locations.')}
 
   const body = `${intro}\n${about}\n${purpose}\n${challenge}\n${why}\n${together}\n${end}`;
   return page({ path: '/company/', nav: 'company', title: 'About Sygnet IoT: operational intelligence for connected enterprises',
-    desc: `${SITE.legal} (formerly Resonent TechnoLabs) is an IoT platform company: intelligent hardware, cloud software, mobile apps and operational intelligence on Sygnet IoT Connect.`, body });
+    desc: `${SITE.legal} is an IoT platform company: intelligent hardware, cloud software, mobile apps and operational intelligence on Sygnet IoT Connect.`, body });
 }
 
 function caseStudies() {
@@ -1746,7 +1776,7 @@ ${html}</div></div></section>`;
 }
 
 function notFound() {
-  const body = `<section class="section" id="missing" aria-labelledby="missing-h"><div class="wrap"><div class="section-head"><h1 id="missing-h">This page is not here</h1><p class="t-lead">It may have moved when the site was rebuilt. Start from one of these.</p></div>${productLinks(priority.map(p => p.slug))}</div></section>`;
+  const body = `<section class="section" id="missing" aria-labelledby="missing-h"><div class="wrap"><div class="section-head"><h1 id="missing-h">This page is not here</h1><p class="t-lead">It may have moved when the site was rebuilt. Start from one of these.</p></div>${productLinks(LISTED)}</div></section>`;
   return page({ path: '/404.html', nav: null, title: 'Page not found: Sygnet IoT', desc: 'The page you are looking for is not on the Sygnet IoT website.', body, noindex: true });
 }
 
@@ -1754,7 +1784,8 @@ export function allPages() {
   return [
     ['/', home()],
     ['/products/', productsIndex()],
-    ...PRODUCTS.map(p => [url.product(p.slug), p.layout === 'ncs' ? ncsPage(p) : p.layout === 'qms' ? qmsPage(p) : p.layout === 'dairy' ? dairyPage(p) : p.layout === 'textile' ? textilePage(p) : p.layout === 'water' ? waterPage(p) : p.layout === 'simple' ? simplePage(p) : p.layout === 'rwc' ? rwcPage(p) : p.viewer ? bellPage(p) : productPage(p)]),
+    [url.product(VENDING.slug), vendingIndex()],
+    ...PRODUCTS.map(p => [url.product(p.slug), p.layout === 'ncs' ? ncsPage(p) : p.layout === 'qms' ? qmsPage(p) : p.layout === 'dairy' ? dairyPage(p) : p.layout === 'textile' ? textilePage(p) : p.layout === 'water' ? waterPage(p) : p.layout === 'simple' ? simplePage(p) : p.layout === 'rwc' ? rwcPage(p) : p.layout === 'minimal' ? minimalPage(p) : p.viewer ? bellPage(p) : productPage(p)]),
     ['/industries/', industriesIndex()],
     ...INDUSTRIES.map(i => [url.industry(i.slug), industryPage(i)]),
     ['/platform/', platform()],

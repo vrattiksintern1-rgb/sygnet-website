@@ -34,12 +34,12 @@ export function icon(name, cls = 'ico') {
 // ---------------------------------------------------------------- product shots from the client's catalogs
 const SIZES = JSON.parse(readFileSync(new URL('./catalog/catalog.json', import.meta.url), 'utf8'));
 // a product shot on its own ground (light: the catalog's white; dark: the Profile's renders), never cropped.
-// tag: the small "Product render" chip the brief asks for on AI-looking renders (CATALOG[id].render)
+// no "Product render" chip on any picture (client, 2026-12-04); CATALOG[id].render is kept as a record only
 export function shot(id, alt, { cls = '', tag = true, eager = false } = {}) {
   const m = SIZES[id], c = CATALOG[id];
   if (!m || !c) throw new Error(`catalog image not found: ${id}`);
   const a = alt === '' ? '' : (alt || c.alt);
-  return `<div class="shot shot--${m.ground}${cls ? ' ' + cls : ''}" style="--nw: ${m.w}px"><img src="/assets/catalog/${id}.webp" alt="${esc(a)}" width="${m.w}" height="${m.h}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" data-source="client-catalog">${tag && c.render ? '<span class="shot__tag">Product render</span>' : ''}</div>`;
+  return `<div class="shot shot--${m.ground}${cls ? ' ' + cls : ''}" style="--nw: ${m.w}px"><img src="/assets/catalog/${id}.webp" alt="${esc(a)}" width="${m.w}" height="${m.h}"${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async" data-source="client-catalog"></div>`;
 }
 
 // the eyebrow over a section heading: a hexagon from the logo and a short label
@@ -105,12 +105,16 @@ export function card({ href, title, text, label, span = 4, extra = '', img, ico,
 // no picture yet gets the same area as a Sky-to-Mist ground with the logo's hexagon and its line icon.
 // The whole card is the link; site.css .pcard*.
 const PHEX = '<svg class="pcard__hex" viewBox="0 0 104 112" aria-hidden="true"><path d="M52 3 100 30.5v51L52 109 4 81.5v-51z"/><path d="M52 15 89.6 36.6v38.8L52 97 14.4 75.4V36.6z"/></svg>';
+// A group card (data.mjs VENDING: p.cards, several cut-outs) shows its products' own cut-outs side by side.
 export function productCard(p, chips = []) {
   const cid = p.card, c = cid && CATALOG[cid], m = cid && SIZES[cid];
   if (cid && (!c || !m)) throw new Error(`product card image not found: ${cid}`);
   const note = p.soon ? 'Coming soon' : 'Image awaited';
-  const media = c
-    ? `<div class="pcard__media"><img src="/assets/catalog/${cid}.webp" alt="${esc(c.alt)}" width="${m.w}" height="${m.h}" loading="lazy" decoding="async" data-source="client-catalog">${c.render ? '<span class="pcard__tag">Product render</span>' : ''}</div>`
+  const trio = (p.cards || []).map(id => { if (!CATALOG[id] || !SIZES[id]) throw new Error(`product card image not found: ${id}`); return [id, CATALOG[id], SIZES[id]]; });
+  const media = trio.length
+    ? `<div class="pcard__media pcard__media--set" role="img" aria-label="${esc(trio.map(([, t]) => t.alt).join('; '))}">${trio.map(([id, , s]) => `<img src="/assets/catalog/${id}.webp" alt="" width="${s.w}" height="${s.h}" loading="lazy" decoding="async" data-source="client-catalog">`).join('')}</div>`
+    : c
+    ? `<div class="pcard__media"><img src="/assets/catalog/${cid}.webp" alt="${esc(c.alt)}" width="${m.w}" height="${m.h}" loading="lazy" decoding="async" data-source="client-catalog"></div>`
     : `<div class="pcard__media pcard__media--none" role="img" aria-label="${esc(`${p.name}: product image ${p.soon ? 'to follow, product coming soon' : 'awaited from Sygnet'}`)}">${PHEX}<span class="pcard__ico">${icon(p.icon)}</span><span class="pcard__tag pcard__tag--soon">${esc(note)}</span></div>`;
   return `<li><a class="pcard" href="${url.product(p.slug)}">${media}
   <span class="pcard__body">${chips.length ? `<span class="pcard__chips">${chips.map(t => `<span class="pcard__chip">${esc(t)}</span>`).join('')}</span>` : ''}<h3 class="pcard__name">${esc(p.short)}</h3><p class="pcard__one">${esc(p.one)}</p></span>
@@ -142,8 +146,8 @@ export function specs(models, title = 'Model-wise specifications') {
 
 export function productLinks(slugs) {
   return `<ul class="plist">${slugs.map(s => {
-    const p = productBySlug[s];
-    return `<li><a class="plist__a" href="${url.product(s)}"><span class="plist__name">${esc(p.name)}</span><span class="plist__one">${esc(p.one)}</span>${ARROW}</a></li>`;
+    const p = typeof s === 'string' ? productBySlug[s] : s;
+    return `<li><a class="plist__a" href="${url.product(p.slug)}"><span class="plist__name">${esc(p.name)}</span><span class="plist__one">${esc(p.one)}</span>${ARROW}</a></li>`;
   }).join('')}</ul>`;
 }
 
@@ -152,7 +156,7 @@ export function industryLinks(slugs) {
 }
 
 // ---------------------------------------------------------------- illustrative screens
-const bar = (title, dark) => `<div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span class="win__title">${esc(title)}</span><span class="win__tag">Illustrative screen</span></div>`;
+const bar = (title, dark) => `<div class="win__bar"><span class="win__dots"><i></i><i></i><i></i></span><span class="win__title">${esc(title)}</span></div>`;
 const win = (key, title, label, body, { dark = false, loop = false } = {}) =>
   `<div class="win win--${key}${dark ? ' win--dark' : ''}" role="img" aria-label="${esc(label)}"${loop ? ' data-m-loop' : ''}>${bar(title, dark)}<div class="win__body">${body}</div></div>`;
 

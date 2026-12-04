@@ -5,7 +5,7 @@ import { mkdirSync, writeFileSync, copyFileSync, readdirSync, statSync, rmSync, 
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { allPages } from './pages.mjs';
-import { SITE, PRODUCTS, BROCHURE_URL } from './data.mjs';
+import { SITE, PRODUCTS, BROCHURE_URL, HIDDEN_INDUSTRIES } from './data.mjs';
 import { LOGO_FILES } from './brand.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -82,7 +82,7 @@ for (const [from, to] of REDIRECTS) {
 
 // brochures (data.mjs BROCHURE_URL): one entry per product; a site path must point at a file that is there, so a
 // "Download brochure" button can never lead to a 404 (an empty value is fine: the form then says it will be sent)
-for (const p of PRODUCTS) if (!(p.slug in BROCHURE_URL)) throw new Error(`BROCHURE_URL has no entry for "${p.slug}"`);
+for (const p of PRODUCTS) if (p.brochure !== false && !(p.slug in BROCHURE_URL)) throw new Error(`BROCHURE_URL has no entry for "${p.slug}"`);
 for (const [slug, v] of Object.entries(BROCHURE_URL)) {
   const f = (v || '').trim();
   if (!PRODUCTS.some(p => p.slug === slug)) throw new Error(`BROCHURE_URL "${slug}" is not a product slug`);
@@ -93,7 +93,9 @@ const noBrochure = Object.entries(BROCHURE_URL).filter(([, v]) => !(v || '').tri
 
 // sitemap and robots
 const today = new Date().toISOString().slice(0, 10);
-const urls = pages.filter(([p]) => !p.endsWith('.html')).map(([p]) => `  <url><loc>${SITE.domain}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n');
+// hidden industry pages (data.mjs HIDDEN_INDUSTRIES: built and linked from product pages, but in no list) stay out
+const unlisted = new Set(HIDDEN_INDUSTRIES.map(i => `/industries/${i.slug}/`));
+const urls = pages.filter(([p]) => !p.endsWith('.html') && !unlisted.has(p)).map(([p]) => `  <url><loc>${SITE.domain}${p}</loc><lastmod>${today}</lastmod></url>`).join('\n');
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE.domain}/sitemap.xml\n`);
 
