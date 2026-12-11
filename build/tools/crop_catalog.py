@@ -28,7 +28,7 @@ CROPS = [  # id, pdf, page, box (x0, y0, x1, y1), ground
   ('bell-range-tbw-wl', 'bell', 1, (620, 512, 797, 760), 'light'),
   ('bell-range-tbw-d', 'bell', 1, (786, 540, 1042, 762), 'light'),
   ('bell-speaker', 'bell', 1, (460, 910, 732, 1256), 'light'),
-  ('qms-lite', 'qms', 18, (40, 412, 470, 772), 'dark'),
+  ('qms-basic', 'qms', 18, (40, 412, 470, 772), 'dark'),
   ('qms-kiosk', 'qms', 18, (500, 368, 672, 780), 'dark'),
   ('qms-counter-display', 'qms', 18, (944, 590, 1080, 780), 'dark'),
   ('qms-family', 'qms', 19, (762, 110, 1662, 818), 'dark'),

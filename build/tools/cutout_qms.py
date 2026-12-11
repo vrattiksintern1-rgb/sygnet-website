@@ -1,15 +1,22 @@
 # Cuts the QMS tier pictures out of the catalogue (content/flyers/Sygnet QMS.pdf) into transparent WebP for the
 # Queue Management System page (pages.mjs qmsPage). All come from p18 "Product Portfolio", the one slide that
 # shows the three tiers side by side (native pixels of its embedded 1672x941 image):
-#   qms-lite-cut   QMS Lite: two red segment token displays and the Sygnet call pad
-#   qms-pro-cut    QMS Professional: the Sygnet touch kiosk, the operator console monitor and the Sygnet token display.
+#   qms-basic-cut  QMS Basic (the slide's "QMS Lite"; renamed Basic by the client, 2026-12): two red segment token
+#                  displays and the Sygnet call pad
+#   qms-pro-cut    QMS Pro: the Sygnet touch kiosk and the operator console monitor (the Desktop Calling Application).
 #                  The console's sample figures (average time, "days pending", the waiting minutes and the small
 #                  red counts) are painted out with their own row colour; tokens, buttons and "Jump Token" stay.
+#                  The "128" segment counter display that stood in front of the monitor's corner is painted out too:
+#                  under the final QMS Pro document (2026-12) the Pro counter display is a 10-inch Android tablet, and
+#                  segment displays belong to QMS Basic. The hidden corner is rebuilt from the rows and bezel beside it.
 #   qms-ent-cut    QMS Enterprise: the laptop and phone. Their screens were a mock dashboard full of figures
 #                  (1,248 / 1,028 / 18 Min / 4.6/5 / 124), so both screens are redrawn here as a plain layout with
 #                  no figures and no words: sidebar, four tiles, a trend line and a ring.
 #   qms-kiosk-lg   the kiosk alone (for the token section), the same p18 kiosk enlarged
 #   qms-callpad    the call pad alone (counter console section), from p19 where it stands clear and larger
+#   qms-wad-cut    p19: the two-row "TOKEN NO. / COUNTER NO." segment display (QMS Basic waiting area display;
+#                  each row 4 + 2 = six digits, as the QMS Basic document's WAD models)
+#   qms-cd-cut     p19: the "128" Sygnet segment counter display on its stand (QMS Basic counter display, 3 digits)
 # Ground: the slide's navy (blue well above red); devices are neutral greys, blacks and whites. The ground is
 # what passes that test and touches the crop's border; the device is every large piece left, holes filled.
 # Skipped on purpose: every dashboard, report and feedback screen (mock figures, sample names), every stock photo
@@ -135,13 +142,25 @@ meta_path = os.path.join(OUT, 'catalog.json')
 meta = json.load(open(meta_path))
 p18 = page(18)
 
-# QMS Lite: two segment displays and the call pad
-lite = p18.crop((30, 398, 480, 790))
-finish(lite, cut(lite, keep=3), 'qms-lite-cut', 'p18')
+# QMS Basic: two segment displays and the call pad
+basic = p18.crop((30, 398, 480, 790))
+finish(basic, cut(basic, keep=3), 'qms-basic-cut', 'p18')
 
-# QMS Professional: kiosk, console monitor, token display; the console's figures painted out first
+# QMS Pro: kiosk and console monitor (the segment display painted out above); the console's figures painted out first
 # (boxes in the crop's pixels: average time in the header, "3/7 Days Pending", the red counts, the waiting minutes)
-pro = p18.crop((503, 362, 1086, 794))
+# first paint out the "128" segment display (p18 x 950-1077, y 599-778) that hides the monitor's lower-right corner:
+# screen rows copy the row background beside them (x 925), the right bezel copies the bezel above the display,
+# the bottom bezel copies the bezel left of it, and the ground copies the navy beside or above it
+a = np.asarray(p18).copy()
+SX, BX, BY0, BY1 = 1016, 1023, 682, 695   # screen right edge, bezel right edge, bottom bezel rows
+for y in range(597, 792):
+    for x in range(948, 1045):
+        if y < BY0 and x < SX: a[y, x] = a[y, 925]
+        elif y < BY1 and x < BX: a[y, x] = a[y, 940] if y >= BY0 else a[594, x]
+        elif y < BY1: a[y, x] = a[592, x]
+        else: a[y, x] = np.median(a[y, 940:947], axis=0)
+p18p = Image.fromarray(a)
+pro = p18p.crop((503, 362, 1036, 794))
 for b in [(262, 63, 325, 83), (194, 99, 257, 112), (332, 158, 343, 190), (350, 156, 381, 288)]:
     pro = erase(pro, b)
 finish(pro, cut(pro, keep=2, erode=2), 'qms-pro-cut', 'p18')
@@ -166,4 +185,29 @@ pad = page(19).crop((1468, 308, 1658, 610))
 mk = Image.new('L', pad.size, 0); ImageDraw.Draw(mk).rounded_rectangle((6, 6, 182, 296), 21, fill=255)
 finish(pad, np.asarray(mk) > 127, 'qms-callpad', 'p19')
 
+# QMS Basic component pictures from p19, both on the navy ground
+p19 = page(19)
+wad = p19.crop((1296, 592, 1666, 822))
+fg = cut(wad, keep=1)
+# the call pad's foot touches the display's top edge (a slanted line, crop (4, 5) to (364, 25)): drop all above it
+yy, xx = np.mgrid[:fg.shape[0], :fg.shape[1]]
+fg &= yy >= 6 + (xx - 4) * 20 / 360
+finish(wad, ndimage.binary_fill_holes(ndimage.binary_opening(fg, iterations=2)), 'qms-wad-cut', 'p19')
+# the "128" display: its head stands in front of the kiosk and the laptop, so a drawn outline (head, neck, base)
+# limits the mask, and inside it the navy ground drops out
+cd = p19.crop((1040, 444, 1204, 692))
+mk = Image.new('L', cd.size, 0); dr = ImageDraw.Draw(mk)
+dr.rounded_rectangle((8, 5, 150, 140), 22, fill=255)          # head (x 1048-1190, y 449-584)
+dr.rectangle((58, 136, 124, 200), fill=255)                    # neck
+dr.polygon([(14, 196), (152, 196), (158, 244), (8, 244)], fill=255)   # base
+ca = np.asarray(cd, dtype=np.float32)
+fg = (np.asarray(mk) > 127) & ~(navy(ca) & (ca[..., 2] > 40))
+# the laptop's white screen and grey keyboard show past the head's right side; the SYGNET lettering is further left
+fg &= ~((lum(ca) > 110) & (np.mgrid[:fg.shape[0], :fg.shape[1]][1] > 122))
+fg[:12] &= lum(ca)[:12] < 110   # and the laptop's screen edge above the head
+fg = ndimage.binary_opening(fg, iterations=1)
+lab, n = ndimage.label(fg); keep = np.argmax(ndimage.sum(fg, lab, range(1, n + 1))) + 1
+finish(cd, ndimage.binary_fill_holes(lab == keep), 'qms-cd-cut', 'p19')
+
+meta.pop('qms-lite-cut', None)
 json.dump(meta, open(meta_path, 'w'), indent=1)

@@ -113,7 +113,7 @@
   "ground": "light",
   "source": "Sygnet Bell PA Systems.pdf p1"
  },
- "qms-lite": {
+ "qms-basic": {
   "w": 430,
   "h": 360,
   "ground": "dark",
@@ -389,15 +389,9 @@
   "ground": "clear",
   "source": "Sygnet NCS Catalog.pdf p3 (enlarged 2x)"
  },
- "qms-lite-cut": {
-  "w": 834,
-  "h": 698,
-  "ground": "clear",
-  "source": "Sygnet QMS.pdf p18 (enlarged 2x)"
- },
  "qms-pro-cut": {
-  "w": 1128,
-  "h": 816,
+  "w": 1032,
+  "h": 796,
   "ground": "clear",
   "source": "Sygnet QMS.pdf p18 (enlarged 2x)"
  },
@@ -436,5 +430,23 @@
   "h": 641,
   "ground": "clear",
   "source": "smart-milk-vending-flyer.jpg (Paytm sticker painted out)"
+ },
+ "qms-basic-cut": {
+  "w": 834,
+  "h": 698,
+  "ground": "clear",
+  "source": "Sygnet QMS.pdf p18 (enlarged 2x)"
+ },
+ "qms-wad-cut": {
+  "w": 694,
+  "h": 434,
+  "ground": "clear",
+  "source": "Sygnet QMS.pdf p19 (enlarged 2x)"
+ },
+ "qms-cd-cut": {
+  "w": 298,
+  "h": 478,
+  "ground": "clear",
+  "source": "Sygnet QMS.pdf p19 (enlarged 2x)"
  }
 }

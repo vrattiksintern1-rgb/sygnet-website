@@ -696,18 +696,9 @@ ${p.about ? `<p class="babout">${esc(p.about)}</p>` : ''}`);
     close: { h2: 'See Sygnet nurse call on your ward', line: 'Tell us about your wards and we will walk you through the three models.', label: 'Request a demo', href: demo } });
 }
 
-// ---------------------------------------------------------------- Queue Management System (p.layout 'qms')
-// The School Bell & PA page's structure: centred intro (.bintro), the viewer (.bv, bellScript) with three tiers
-// (#lite, #professional, #enterprise; all three panels in the HTML so the page reads in full without script), the
-// customer journey (.dsteps), the feature blocks (.qf: words beside a device picture or a small screen drawn in HTML
-// and untagged), where it is used, and the comparison last (.compare--bell; its column heads
-// open that tier above). Screens carry sample tokens only: no waiting times, counts, ratings or names.
-// Client rules: three tiers only; no "Challenge" or "Why Sygnet" slide; no related products; no invented figures.
-// site.css "queue management page".
-const TK = ['C-27', 'C-28', 'C-29', 'C-30', 'C-31', 'C-19'];   // sample tokens for the drawn screens
-const qItems = (list, cls = '') => `<ul class="qi${cls ? ' ' + cls : ''}">${list.map(([ic, t]) => `<li>${icon(ic)}<span>${esc(t)}</span></li>`).join('')}</ul>`;
-const qPoints = list => `<ul class="nkf">${list.map(([ic, t, x]) => `<li><span class="nkf__ico">${icon(ic)}</span><span><b>${esc(t)}</b><span>${esc(x)}</span></span></li>`).join('')}</ul>`;
-const qLabel = t => `<h4 class="qf__label">${esc(t)}</h4>`;
+// ---------------------------------------------------------------- shared by the textile, water and simple pages
+// (born on the old QMS page): icon point lists (.nkf), a phone screen and a window drawn in HTML (untagged)
+const qPoints = (list, cls = '') => `<ul class="nkf${cls ? ' ' + cls : ''}">${list.map(([ic, t, x]) => `<li><span class="nkf__ico">${icon(ic)}</span><span><b>${esc(t)}</b><span>${esc(x)}</span></span></li>`).join('')}</ul>`;
 const qPhone = (label, inner) => `<div class="bapp qph" role="img" aria-label="${esc(label)}">
   <div class="bapp__phone"><div class="bapp__screen">
     <div class="bapp__status"><span>9:41</span><span class="bapp__sig">${icon('wifi')}</span></div>
@@ -715,64 +706,21 @@ const qPhone = (label, inner) => `<div class="bapp qph" role="img" aria-label="$
   </div></div>
 </div>`;
 const qWin = (key, title, label, inner, dark = false) => `<div class="win win--${key}${dark ? ' win--dark' : ''}" role="img" aria-label="${esc(label)}">${winBar(title)}<div class="win__body">${inner}</div></div>`;
-// one feature block: words left, picture or screen right (flip swaps them on wide screens)
-const qBlock = ({ id, n, title, lead, body, media, flip = false, cls = '' }) => `<article class="qf${flip ? ' qf--flip' : ''}${cls ? ' ' + cls : ''}" id="${id}" aria-labelledby="${id}-h">
-  <div class="qf__text"><p class="bv__code">${n}</p><h3 class="qf__h" id="${id}-h">${esc(title)}</h3><p class="qf__lead">${esc(lead)}</p>${body}</div>
-  <div class="qf__media">${media}</div>
-</article>`;
 
-const QS = {
-  ticket: () => qPhone('Illustration of a digital token on a phone: token C-27 for OPD, with the estimated waiting time and a note that the visitor will be notified', `
-    <p class="bapp__h">Your token</p>
-    <div class="qph__tok"><span>Token</span><b>${TK[0]}</b><span>OPD</span></div>
-    <div class="qph__row">${icon('clock')}<span>Estimated waiting time</span><em>Live</em></div>
-    <div class="qph__note">${icon('bell-ring')}<span>We will notify you when your turn is near.</span></div>`),
-  virtual: () => qPhone('Illustration of the virtual queue on a phone: token C-27 has joined and is waiting, with near you and served still to come', `
-    <p class="bapp__h">Live queue</p>
-    <div class="qph__tok"><span>Your token</span><b>${TK[0]}</b><span>OPD</span></div>
-    <ol class="qph__steps"><li class="is-done">${icon('check')}<span>Joined</span></li><li class="is-now">${icon('clock')}<span>Waiting</span></li><li>${icon('map-pin')}<span>Near you</span></li><li>${icon('circle-check')}<span>Served</span></li></ol>
-    <div class="qph__note">${icon('bell-ring')}<span>Come in when we tell you your turn is near.</span></div>`),
-  booking: () => qWin('qbook', 'Book an appointment', 'Illustration of appointment booking: steps service, doctor, slot and confirm; General medicine chosen; a morning, afternoon or evening slot; a Confirm appointment button', `
-    <ol class="qbook__steps"><li class="is-done">Service</li><li class="is-done">Doctor</li><li class="is-now">Slot</li><li>Confirm</li></ol>
-    <ul class="qbook__list"><li class="is-on">${icon('stethoscope')}<span>General medicine</span>${icon('check')}</li><li>${icon('heart-pulse')}<span>Cardiology</span></li><li>${icon('baby')}<span>Paediatrics</span></li></ul>
-    <p class="qbook__p">Choose a slot</p>
-    <div class="qbook__slots"><span>Morning</span><span class="is-on">Afternoon</span><span>Evening</span></div>
-    <span class="qbook__btn">Confirm appointment</span>`),
-  notify: () => `<div class="qnote" role="img" aria-label="Illustration of three alerts for token C-27: an SMS that the token is issued, a WhatsApp message that the turn is near, and an email that the counter has called the token">
-    <div class="qnote__m"><span class="qnote__ico">${icon('message-square-text')}</span><span><b>SMS · Token issued</b><span>Your token ${TK[0]} for OPD is confirmed.</span></span></div>
-    <div class="qnote__m"><span class="qnote__ico qnote__ico--wa">${icon('message-circle')}</span><span><b>WhatsApp · Queue position</b><span>Your turn is near. Please come to the waiting area.</span></span></div>
-    <div class="qnote__m"><span class="qnote__ico">${icon('mail')}</span><span><b>Email · Counter called</b><span>Token ${TK[0]} has been called. Please go to your counter.</span></span></div>
-  </div>`,
-  display: () => qWin('qdisp', 'Waiting hall · Display', 'Illustration of a queue display: now serving C-27 at counter 2, next C-28, missed C-19, waiting C-29 to C-31, and a space for your own video or message', `
-    <div class="qdisp">
-      <div class="qdisp__now"><p>Now serving</p><b>${TK[0]}</b><span>Counter 2</span></div>
-      <div class="qdisp__side">
-        <div><p>Next</p><b>${TK[1]}</b></div>
-        <div class="qdisp__miss"><p>${icon('circle-alert')}Missed</p><b>${TK[5]}</b></div>
-        <div class="qdisp__wait"><p>Waiting</p><b>${TK[2]} · ${TK[3]} · ${TK[4]}</b></div>
-      </div>
-      <div class="qdisp__promo">${icon('circle-play')}<span>Your videos, health messages or branding here</span></div>
-    </div>`, true),
-  console: () => qWin('qcon', 'Counter console · Counter 2', 'Illustration of the operator console: token C-27 is being served with buttons for call next, recall, forward, skip, absent and attended; C-28 and C-29 wait; a jump token button', `
-    <div class="qcon__now"><span><p>Serving</p><b>${TK[0]}</b></span>
-      <ul class="qcon__acts">${[['phone', 'Call next'], ['rotate-ccw', 'Recall'], ['arrow-right', 'Forward'], ['skip-forward', 'Skip'], ['user', 'Absent'], ['circle-check', 'Attended']].map(([ic, t], k) => `<li${k === 0 ? ' class="is-main"' : ''}>${icon(ic)}<span>${t}</span></li>`).join('')}</ul></div>
-    <ul class="qcon__list"><li><b>${TK[1]}</b><span>Waiting</span></li><li><b>${TK[2]}</b><span>Waiting</span></li></ul>
-    <span class="qcon__jump">Jump token ${icon('arrow-up')}</span>`),
-  branches: () => qWin('qbr', 'All branches · Live', 'Illustration of the multi-branch view: main branch and city branch live, east branch busy, each with its departments', `
-    <ul class="qbr">${[['Main branch', 'OPD · Billing · Pharmacy', 'ok', 'Live'], ['City branch', 'OPD · Laboratory', 'ok', 'Live'], ['East branch', 'Billing · Pharmacy', 'busy', 'Busy']].map(([n, d, s, w]) => `<li><span class="qbr__ico">${icon('building-2')}</span><span class="qbr__who"><b>${n}</b><span>${d}</span></span><em class="qbr__st qbr__st--${s}">${icon(s === 'ok' ? 'circle-check' : 'triangle-alert')}${w}</em></li>`).join('')}</ul>
-    <p class="qbr__foot">${icon('settings')}Queues, counters and settings changed from here</p>`),
-  reports: (p) => qWin('qrep', 'Reports', 'Illustration of the reports screen: report types listed, filters by date, branch and department, and export to PDF, Excel or CSV', `
-    <div class="qrep__filters">${['Date', 'Branch', 'Department'].map(t => `<span>${icon('filter')}${t}</span>`).join('')}</div>
-    <ul class="qrep__list">${p.reports.map((t, k) => `<li${k === 3 ? ' class="is-on"' : ''}>${icon(k < 3 ? 'calendar' : 'chart-column')}<span>${esc(t)}</span></li>`).join('')}</ul>
-    <div class="qrep__exp"><p>Export</p>${['PDF', 'Excel', 'CSV'].map(t => `<span>${icon('download')}${t}</span>`).join('')}</div>`),
-  feedback: () => qPhone('Illustration of the feedback screen: a five-star rating with four stars chosen, an optional comment box and a submit button', `
-    <p class="bapp__h">How was your visit?</p>
-    <div class="qph__stars">${[1, 2, 3, 4, 5].map(i => `<span class="${i < 5 ? 'is-on' : ''}">${icon('star')}</span>`).join('')}</div>
-    <div class="qph__field">Tell us more (optional)</div>
-    <span class="qph__btn">Submit</span>
-    <p class="qph__link">${icon('external-link')}Leave a Google review</p>`),
-};
-
+// ---------------------------------------------------------------- Queue Management System (p.layout 'qms')
+// Rebuilt Dec 2026 from the client's three final documents (content in data.mjs, sources in content/qms/), on the
+// Nurse Call page's structure: centred intro (.bintro), three tier cards above one panel (.bv, bellScript; #basic,
+// #pro, #enterprise; all three panels are in the HTML and stack without script), then "Which tier fits"
+// (.compare--bell) and the closing Request a demo. A panel: tier code, name with its kind chip, tagline, intro and the
+// tier picture; then the components (.qcomp: a Sygnet catalogue picture where one exists, otherwise the logo hexagon
+// with a line icon), key features, how it connects (Enterprise adds its hardware list and commercial line), where it
+// fits (chips), the API line (Pro, Enterprise) and the two buttons. No "Product render" tag (client, 2026-12-04).
+// site.css "queue management page".
+const QHEX = '<svg class="qcomp__hex" viewBox="0 0 104 112" aria-hidden="true"><path d="M52 3 100 30.5v51L52 109 4 81.5v-51z"/><path d="M52 15 89.6 36.6v38.8L52 97 14.4 75.4V36.6z"/></svg>';
+const QKIND = { basic: 'cpu', pro: 'server', enterprise: 'cloud' };
+// the API line under Pro and Enterprise: the Platform page's "Ready for enterprises" section holds third-party
+// integration and open APIs (it has no section named "integrations")
+const QAPI = '/platform/#build';
 function qmsPage(p) {
   const demo = `/contact/?product=${p.slug}`;
   const M = p.range;
@@ -784,21 +732,41 @@ function qmsPage(p) {
   <div class="btn-row">${btn(demo, 'Request a demo')}${brochureBtn()}</div>
 </div></section>`;
 
+  const part = ([name, img, ic, pts]) => `<li class="qcomp">
+        <span class="qcomp__media${img ? '' : ' qcomp__media--ico'}"${img ? '' : ' aria-hidden="true"'}>${img ? bellImg(img) : `${QHEX}<span class="qcomp__ico">${icon(ic)}</span>`}</span>
+        <h4 class="qcomp__t">${esc(name)}</h4>
+        <ul class="qcomp__pts">${pts.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      </li>`;
   const panel = (m, i) => `<article class="bv__panel${i === 0 ? ' is-active' : ''}" id="${m.id}">
     <div class="bv__text">
       <p class="bv__code">${esc(m.code)}</p>
-      <h2 class="bv__name" id="${m.id}-h">${esc(m.name)}</h2>
-      <p class="bv__line">${esc(m.line)}</p>
-      <p class="bv__p">${esc(m.text)}</p>
-      <h3 class="bv__label">What it includes</h3>
-      ${checks(m.points)}
-      <div class="bv__best"><span class="bv__best-ico">${BHEX}${icon('target')}</span><div><h3 class="bv__label">Best for</h3><p>${esc(m.best)}</p></div></div>
-      <div class="btn-row">${btn(demo, 'Request a demo')}${brochureBtn()}</div>
+      <div class="nhead"><h2 class="bv__name" id="${m.id}-h">${esc(m.name)}</h2><span class="ncap">${icon(QKIND[m.id])}${esc(m.kind)}</span></div>
+      <p class="bv__line">${esc(m.tagline)}</p>
+      <p class="bv__p">${esc(m.intro)}</p>
     </div>
     <div class="bv__media" style="${bellCap(m.img)}">${bellImg(m.img, { eager: i === 0 })}</div>
+    <div class="nparts qtier">
+      <h3 class="bv__label">Components</h3>
+      ${m.partsNote ? `<p class="qtier__note">${esc(m.partsNote)}</p>` : ''}
+      <ul class="qcomps qcomps--${m.parts.length}">
+      ${m.parts.map(part).join('\n      ')}
+      </ul>
+      <div class="qrow">
+        <div class="qrow__col"><h3 class="bv__label">Key features</h3>${checks(m.features)}
+          ${m.insights ? `<h3 class="bv__label">Performance insights</h3>${checks(m.insights)}` : ''}</div>
+        <div class="qrow__col"><h3 class="bv__label">How it connects</h3>${qPoints(m.connects, 'qconn')}
+          ${m.hardware ? `<h3 class="bv__label">Hardware flexibility</h3><dl class="qhw">${m.hardware.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+          ${m.commercial ? `<h3 class="bv__label">Commercial model</h3><p class="qtier__com">${esc(m.commercial)}</p>` : ''}
+        </div>
+      </div>
+      <h3 class="bv__label">Where it fits</h3>
+      <ul class="qfit">${m.fits.map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+      ${m.api ? `<p class="qapi">${icon('plug-zap')}<a href="${QAPI}">Integrates with your hospital management system and other software through APIs</a></p>` : ''}
+      <div class="btn-row">${btn(demo, 'Request a demo')}${brochureBtn()}</div>
+    </div>
   </article>`;
   const tab = m => `<a class="bv__tab" href="#${m.id}" id="tab-${m.id}" role="tab" aria-controls="${m.id}" aria-selected="false" tabindex="-1">
-      <span class="bv__thumb">${bellImg(m.img, { alt: '' })}</span><span class="bv__ttext"><span class="bv__tcode">${esc(m.name)}</span><span class="bv__tname">${esc(m.tab)}</span></span></a>`;
+      <span class="bv__thumb">${bellImg(m.img, { alt: '' })}</span><span class="bv__ttext"><span class="bv__tcode">${esc(m.code)}</span><span class="bv__tname">${esc(m.short)}</span><span class="bv__tcap">${esc(m.tagline)}</span></span></a>`;
   const viewer = `<section class="section bv-sec" id="tiers" aria-label="The three QMS tiers">
 <div class="wrap"><div class="bv bv--qms" data-bv>
   <div class="bv__tabs bv__tabs--3" role="tablist" aria-label="Choose a tier" hidden>
@@ -807,79 +775,19 @@ function qmsPage(p) {
   <div class="bv__stage">
   ${M.map(panel).join('\n  ')}
   </div>
-</div>
-${dStrip(p.strengths, 'Across all three tiers')}
-</div>
+</div></div>
 </section>`;
 
-  const journey = section({ id: 'journey' }, `${head('journey', 'The complete customer journey.', 'Seven steps, one platform.')}
-<ol class="dsteps dsteps--7">${p.journey.map(([ic, t, x], k) => `<li><span class="bben__ico">${icon(ic)}</span><span class="dsteps__n">0${k + 1}</span><b>${esc(t)}</b><span>${esc(x)}</span></li>`).join('')}</ol>`);
-
-  const shotBox = (id, cls = '') => `<div class="qf__shot${cls ? ' ' + cls : ''}">${bellImg(id)}</div>`;
-
-  const join = section({ id: 'join' }, `${head('join', 'Join the queue, any way.', 'Tokens, a virtual queue and appointments.')}
-<div class="qfs">
-${qBlock({ id: 'tokens', n: '01', title: 'Smart token generation', lead: 'Multiple ways to join the queue, and a token at once.',
-    body: `${qLabel('Ways to join')}${qItems(p.joinWays, 'qi--chips')}${qPoints(p.tokenPoints)}`,
-    media: `<div class="qf__duo">${shotBox('qms-kiosk-lg', 'qf__shot--kiosk')}${QS.ticket()}</div>` })}
-${qBlock({ id: 'virtual', n: '02', title: 'Virtual queue: wait anywhere', lead: 'Visitors join from wherever they are and come in when it is their turn.', flip: true,
-    body: `${qLabel('Visitors can')}${qItems(p.virtualCan)}${qLabel('Benefits')}${qItems(p.virtualBenefits)}`,
-    media: QS.virtual() })}
-${qBlock({ id: 'appointments', n: '03', title: 'Appointment management', lead: 'Book before the visit; booked visits and walk-ins share one queue.',
-    body: `${qLabel('Features')}${qItems(p.appointments)}`,
-    media: QS.booking() })}
-</div>`);
-
-  const inform = section({ id: 'inform' }, `${head('inform', 'Keep every visitor informed.', 'Alerts, displays and feedback.')}
-<div class="qfs">
-${qBlock({ id: 'notifications', n: '04', title: 'Smart notifications', lead: 'Visitors never miss their turn, on the channel they already use.',
-    body: `${qLabel('Sent through')}${qItems(p.notifyVia, 'qi--chips')}${qLabel('Alerts include')}${qItems(p.notifyAlerts)}`,
-    media: QS.notify() })}
-${qBlock({ id: 'display', n: '05', title: 'Queue display system', lead: 'Clear screens in the waiting area that keep visitors informed.', flip: true,
-    body: `${qLabel('On the display')}${qPoints(p.displayShows)}${qLabel('Optional content')}${qItems(p.displayOptional, 'qi--chips')}<p class="qf__p">A customisable layout for any screen, and it works with your existing digital signage.</p>`,
-    media: QS.display() })}
-${qBlock({ id: 'feedback', n: '06', title: 'Customer feedback', lead: 'Understand visitors better and improve the service.',
-    body: qPoints(p.feedback),
-    media: QS.feedback() })}
-</div>`);
-
-  const counter = section({ id: 'counter' }, `${head('counter', 'Run counters and branches.', 'The console, the branches and the reports.')}
-<div class="qfs">
-${qBlock({ id: 'console', n: '07', title: 'Counter console', lead: 'The operator dashboard that runs each counter, with a jump token for exceptions.',
-    body: `${qPoints(p.console)}<div class="qf__pad"><span class="qf__shot qf__shot--pad">${bellImg('qms-callpad')}</span><p><b>QMS Lite</b> counters use the Sygnet call pad.</p></div>`,
-    media: QS.console() })}
-${qBlock({ id: 'branches', n: '08', title: 'Multi-branch management', lead: 'Centralised control of every site from one platform.', flip: true,
-    body: `${qLabel('Manage')}${qPoints(p.branches)}${qItems(p.branchTools, 'qi--chips')}`,
-    media: QS.branches() })}
-${qBlock({ id: 'reports', n: '09', title: 'Reports and analytics', lead: 'Daily, weekly and monthly reports to measure performance and decide better.',
-    body: `${qLabel('Reports')}${qItems(p.reports.map(t => ['chart-column', t]), 'qi--chips')}${qLabel('Custom reports')}<p class="qf__p">Filter by date, branch and department. Export in PDF, Excel or CSV.</p>`,
-    media: QS.reports(p) })}
-</div>`);
-
-  const more = section({ id: 'connect' }, `${head('connect', 'Speak every visitor’s language.', 'And connect the systems you already run.')}
-<div class="qcards">
-  <article class="qcard" aria-labelledby="lang-h"><p class="bv__code">10</p><h3 class="qf__h" id="lang-h">Multilingual support</h3><p class="qf__lead">Kiosks, displays and messages in the language each visitor reads.</p>
-    <ul class="qlang">${p.languages.map(([en, nat]) => `<li><b>${esc(en)}</b>${nat !== en ? `<span lang="${{ Hindi: 'hi', Gujarati: 'gu', Marathi: 'mr', Tamil: 'ta', Telugu: 'te' }[en]}">${esc(nat)}</span>` : ''}</li>`).join('')}<li class="qlang--add"><b>Custom languages</b><span>Add your own</span></li></ul></article>
-  <article class="qcard" aria-labelledby="int-h"><p class="bv__code">11</p><h3 class="qf__h" id="int-h">Integrations</h3><p class="qf__lead">Works with your existing systems.</p>
-    ${qItems(p.integrations, 'qi--grid')}</article>
-</div>`);
-
-  const sectors = section({ id: 'sectors' }, `${head('sectors', 'Where it is used.', 'Built for every sector with a counter.')}
-<ul class="qsec">${p.sectors.map(([ic, t, x]) => `<li><span class="bben__ico">${icon(ic)}</span><span><b>${esc(t)}</b><span>${esc(x)}</span></span></li>`).join('')}</ul>`);
-
-  const c = p.compare;
+  // "Which tier fits": null = not stated in the Basic document, shown as "To be confirmed" (never "No")
   const cell = v => v === null
     ? `<td><span class="dcmp dcmp--n">${icon('hourglass')}<span>To be confirmed</span></span></td>`
-    : `<td><span class="dcmp dcmp--y">${icon('check')}<span>${esc(v)}</span></span></td>`;
-  const compare = section({ id: 'compare' }, `${head('compare', 'Compare the three tiers.', 'Select a tier to open it above.')}
+    : `<td><span class="dcmp dcmp--t">${esc(v)}</span></td>`;
+  const compare = section({ id: 'compare' }, `${head('compare', 'Which tier fits.', 'Select a tier to open it above.')}
 <div class="compare compare--bell compare--ncs compare--qms" tabindex="0" role="region" aria-labelledby="compare-h"><table>
-<thead><tr><th scope="col">Tier</th>${M.map(m => `<th scope="col"><a class="cmp-h" href="#${m.id}" data-bv-go="${m.id}"><span class="cmp-h__code">${esc(m.name)}</span><span class="cmp-h__name">${esc(m.tab)}</span></a></th>`).join('')}</tr></thead>
-<tbody>${c.rows.map(([f, v]) => `<tr><th scope="row">${esc(f)}</th>${v.map(cell).join('')}</tr>`).join('')}
-<tr class="cmp-tbc"><th scope="row">${esc(c.pending[0])}</th><td colspan="3"><span class="chip-soon">To be confirmed with the client</span><span class="cmp-tbc__x">${esc(c.pending[1])}</span></td></tr></tbody></table></div>
-${c.note ? `<p class="compare__note">${esc(c.note)}</p>` : ''}
-${p.about ? `<p class="babout">${esc(p.about)}</p>` : ''}`);
+<thead><tr><th scope="col">Tier</th>${M.map(m => `<th scope="col"><a class="cmp-h" href="#${m.id}" data-bv-go="${m.id}"><span class="cmp-h__code">${esc(m.short)}</span><span class="cmp-h__name">${esc(m.kind)}</span></a></th>`).join('')}</tr></thead>
+<tbody>${p.compare.rows.map(([f, v]) => `<tr><th scope="row">${esc(f)}</th>${v.map(cell).join('')}</tr>`).join('')}</tbody></table></div>`);
 
-  const body = `${intro}\n${viewer}\n${bellScript}\n${journey}\n${join}\n${inform}\n${counter}\n${more}\n${sectors}\n${compare}`;
+  const body = `${intro}\n${viewer}\n${bellScript}\n${compare}`;
   return page({ path: url.product(p.slug), nav: 'products', title: p.title, desc: p.desc, body,
     close: { h2: 'See Sygnet QMS on your counters', line: 'Tell us how your visitors wait today and we will walk you through the three tiers.', label: 'Request a demo', href: demo } });
 }

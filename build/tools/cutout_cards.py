@@ -3,7 +3,7 @@
 # Usage: py build/tools/cutout_cards.py "content/flyers"   (run after crop_catalog.py; it keeps *-cut entries)
 #
 # Sources and boxes are in the native pixels of each source image (same boxes as crop_catalog.py):
-#   qms-kiosk-cut         Sygnet QMS.pdf p18, the QMS Professional touch kiosk alone, lifted off the dark slide
+#   qms-kiosk-cut         Sygnet QMS.pdf p18, the QMS Pro touch kiosk alone, lifted off the dark slide
 #   water-atm-panel-cut   water-atm-panel-flyer.jpg, the panel without the "Save the Water" kiosk artwork;
 #                         cut just below the yellow buttons, where the flyer's water splash starts
 #   ncs-station-display-cut, bell-tbg-cut   the light catalog crops with their off-white ground removed
@@ -76,7 +76,7 @@ def edge_box(im, r, drop=18):
 
 
 jobs = []
-# QMS Professional kiosk: light grey device on the slide's dark blue
+# QMS Pro kiosk: light grey device on the slide's dark blue
 qms = pdf_page('Sygnet QMS.pdf', 18).crop((494, 362, 676, 786))
 jobs.append(('qms-kiosk-cut', finish(qms, cut(qms, lambda a: (lum(a) < 120) & (a[..., 2] >= a[..., 0]), erode=2)), 'Sygnet QMS.pdf p18'))
 # Water ATM panel: dark blue panel and antenna on a light grey wall; stop above the water splash

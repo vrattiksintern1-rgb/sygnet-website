@@ -43,7 +43,7 @@ export const CATALOG = {
   'bell-range-tbw-wl': { alt: 'Sygnet TBW-WL smart Wi-Fi bell system', render: true },
   'bell-range-tbw-d': { alt: 'Sygnet TBW-D touch screen bell and PA system', render: true },
   'bell-speaker': { alt: 'Sygnet addressable classroom speaker', render: true },
-  'qms-lite': { alt: 'Sygnet QMS Lite LED token displays and call pad', render: true },
+  'qms-basic': { alt: 'Sygnet QMS Basic LED token displays and call pad', render: true },
   'qms-kiosk': { alt: 'Sygnet QMS touch kiosk for token generation', render: true },
   'qms-counter-display': { alt: 'Sygnet QMS counter display showing a token number', render: true },
   'qms-family': { alt: 'Sygnet QMS kiosk, operator console, counter display, call pad and LED token displays', render: true },
@@ -100,9 +100,11 @@ export const CATALOG = {
   'ncs-server-enterprise-cut': { alt: 'Enterprise reporting server: a monitor showing a reporting dashboard', render: true },
   'ncs-staff-app-cut': { alt: 'Staff app for Code Blue on a phone, showing an incoming Code Blue call with a Resolve button', render: true },
   // Queue Management System page (build/tools/cutout_qms.py, catalogue p18 and p19)
-  'qms-lite-cut': { alt: 'Sygnet QMS Lite: two red segment token displays and the Sygnet call pad with its keypad', render: true },
-  'qms-pro-cut': { alt: 'Sygnet QMS Professional: the Sygnet touch kiosk, an operator console screen listing tokens with call buttons, and a Sygnet token display', render: true },
-  'qms-ent-cut': { alt: 'Sygnet QMS Enterprise: the cloud dashboard on a laptop and on a phone, drawn without figures', render: true },
+  'qms-basic-cut': { alt: 'Sygnet Basic QMS: two red seven segment token displays and the Sygnet calling pad with its keypad', render: true },
+  'qms-pro-cut': { alt: 'Sygnet Pro QMS: the Sygnet touchscreen kiosk and the Sygnet calling application on a monitor, listing tokens with call buttons', render: true },
+  'qms-ent-cut': { alt: 'Sygnet Enterprise QMS: the cloud dashboard in a browser on a laptop and on a phone, drawn without figures', render: true },
+  'qms-wad-cut': { alt: 'Sygnet seven segment waiting area display with two rows, each showing a token number and a counter number', render: true },
+  'qms-cd-cut': { alt: 'Sygnet seven segment counter display on a desk stand, showing token 128', render: true },
   'qms-kiosk-lg': { alt: 'Sygnet QMS touch kiosk with a Choose Department screen, ticket printer and scanner', render: true },
   // the last product pages (build/tools/cutout_remaining.py)
   'rwc-centre-cut': { alt: 'Sygnet Rural Water Center: a teal building on a stone plinth with the Sygnet IoT Connect mark, a payment panel and four water dispensing points', render: true },
@@ -216,98 +218,135 @@ export const PRODUCTS = [
     faq: [],
   },
   {
-    // content from content/flyers/Sygnet QMS.pdf (19 slides). The page has its own layout (pages.mjs qmsPage), built
-    // from the School Bell & PA page's parts: centred intro, a tier viewer (#lite, #professional, #enterprise),
-    // the customer journey, the feature blocks, where it is used, and the comparison last. THREE tiers only (p18).
-    // Client rules (2026-11-20): never use the p2 "Challenge" or p16 "Why Sygnet" slides; no related-products block;
-    // no prices, user limits, counter counts or dashboard figures; no accreditation mention; no stock photos of people.
+    // content from the client's three final QMS documents (Dec 2026; copies in content/qms/): QMS_Basic.docx,
+    // QMS_Pro.docx, QMS_Enterprise.docx. They replace the old catalogue copy (content/flyers/Sygnet QMS.pdf), which
+    // is now only the picture source (build/tools/cutout_qms.py). The page (pages.mjs qmsPage) follows the Nurse Call
+    // page: centred intro, tier cards above one panel (#basic, #pro, #enterprise), the comparison last.
+    // The website is an overview: every list is a short pick from the documents, 6 to 8 lines at most.
+    // Left out on purpose (brochure only): power-supply details, the Android 11 system-requirements table, the yes/no
+    // capability lists, "Key differentiators", the step-by-step virtual queue workflow,
+    // "one-time purchase", the pricing schedule and any price. No accreditation mention, no competitor, no client name.
     slug: 'queue-management-system', card: 'qms-kiosk-cut', img: 'qms-family', icon: 'users-round', menu: 'Kiosk, QR and WhatsApp tokens', short: 'Queue Management', name: 'Sygnet QMS Queue Management System', code: 'QMS',
     tier: 'priority', window: 'qms', industries: ['healthcare', 'banking-finance', 'education', 'building', 'retail', 'smart-city'], layout: 'qms',
     one: 'Tokens by kiosk, QR or WhatsApp, with one dashboard for every branch.',
     title: 'Sygnet QMS: queue management for hospitals, banks and offices',
-    desc: 'Sygnet QMS queue management in three tiers, QMS Lite, QMS Professional and QMS Enterprise: kiosk, QR, WhatsApp and SMS tokens, virtual queue, appointments, queue displays, counter console, multi-branch reports, feedback and integrations.',
-    eyebrow: 'Queue Management System · Smart customer flow',
-    h1: 'Queue management that makes waiting intelligent',
-    lead: 'Tokens, appointments, displays and reports in one platform, for hospitals, banks, government offices and service centres.',
-    // p18 "Product Portfolio": the three tiers, in the slide's words. img: build/tools/cutout_qms.py
+    desc: 'Sygnet QMS queue management in three tiers: Basic (seven segment display hardware), Pro (software on an on-premises server) and Enterprise (cloud, in the browser). Token dispensers and kiosks, calling pads and apps, waiting area and counter displays, WhatsApp and SMS tokens, virtual queue and reports.',
+    eyebrow: 'Queue Management System · Basic, Pro, Enterprise',
+    h1: 'Queue management for every counter',
+    lead: 'From a single counter to multi-branch enterprises: hardware, on-premises software or cloud.',
+    // the three tiers. id: panel id and URL hash; kind: the chip beside the name; img: the tier picture (cutout_qms.py);
+    // parts: [name, picture or null (hexagon icon), icon, points]; connects: [icon, title, line]
     range: [
-      { id: 'lite', code: 'Tier 1', name: 'QMS Lite', tab: 'Hardware based', line: 'Hardware queue management for basic needs', img: 'qms-lite-cut',
-        text: 'Segment display and call pad based hardware queue management with LAN and Wi-Fi based systems for basic features and low-budget customers.',
-        points: ['Segment token displays', 'Call pad', 'LAN and Wi-Fi based', 'Basic features'],
-        best: 'Basic features and low-budget customers.' },
-      { id: 'professional', code: 'Tier 2', name: 'QMS Professional', tab: 'Kiosk and software', line: 'Kiosk and software for advanced queues', img: 'qms-pro-cut',
-        text: 'Touch kiosk and software based advanced queue management with advanced features.',
-        points: ['Touch kiosk', 'Operator console', 'Token display', 'Advanced features'],
-        best: 'Sites that need advanced queue management features.' },
-      { id: 'enterprise', code: 'Tier 3', name: 'QMS Enterprise', tab: 'Cloud based', line: 'Cloud queue management, ready to use', img: 'qms-ent-cut',
-        text: 'Cloud-based queue management with quick-buy-and-use deployment and yearly subscription models.',
-        points: ['Quick buy: start in minutes', 'Use instantly: no installation', 'Pay yearly: affordable plans', 'Web and mobile access'],
-        best: 'Teams that want to buy and use at once, on a yearly subscription.' },
+      { id: 'basic', code: 'Tier 1', short: 'Basic', name: 'Sygnet Basic QMS', kind: 'Hardware', type: 'Seven segment display based, modular hardware',
+        tagline: 'Simple. Reliable. Modular Queue Management.', img: 'qms-basic-cut',
+        intro: 'A modular, hardware-based queue management system built around Seven Segment LED Displays, automatic token dispensing and counter calling pads. It runs from a single counter to multiple counters, with wired and wireless communication and easy mobile-based configuration.',
+        parts: [
+          ['Token Dispenser', null, 'ticket', ['8-service or 16-service model, with physical service switches', '58 mm (2-inch) thermal receipt printing, automatic cutter', 'Customisable receipt header, footer and messages', 'Wi-Fi configuration from a mobile phone', 'Daily token summary and 30-day reports, downloadable from a mobile browser']],
+          ['Counter Calling Pad', 'qms-callpad', 'keyboard', ['16 × 2 character LCD', '16 physical keys', 'Manual number entry and menu-based settings']],
+          ['Waiting Area Display', 'qms-wad-cut', 'tv', ['WAD-4R: 4 rows × 2.3-inch digits', 'WAD-2R: 2 rows × 2.3-inch digits', 'WAD-1R: 1 row × 4-inch digits', 'Six digits on every model']],
+          ['Counter Display', 'qms-cd-cut', 'hash', ['CD-3D-4: 4-inch, 3 digits, tokens up to 999', 'CD-4D-2.3: 2.3-inch, 4 digits, tokens up to 9999']],
+        ],
+        features: [
+          'Single-counter and multi-counter queues',
+          'Up to 16 services, with automatic token generation and receipt printing',
+          'Manual, next and sequential token calling',
+          'Token forwarding between counters, without a new token',
+          'Token increment and decrement, skip and counter close',
+          'Fixed counter mapping, or dynamic scrolling for more than four counters on one four-row display',
+          'Daily token summaries and 30 days of history',
+          'Modular: choose only the components you need, from one counter to many, with the number and layout set to your counters, services and display locations',
+        ],
+        connects: [
+          ['cable', 'RS485 wired loop', 'Wired communication between system units using loop wiring.'],
+          ['wifi', 'Wi-Fi', 'Wireless communication between compatible system units.'],
+          ['network', 'LAN Ethernet', 'Standard wired Ethernet LAN communication.'],
+        ],
+        fits: ['Hospitals and clinics', 'Banks and financial institutions', 'Government offices', 'Municipal corporations', 'Public service centres', 'Diagnostic laboratories', 'Customer service centres', 'Educational institutions', 'Retail and commercial establishments'] },
+      { id: 'pro', code: 'Tier 2', short: 'Pro', name: 'Sygnet Pro QMS', kind: 'On-premises software', type: 'Software platform on an on-premises server',
+        tagline: 'Intelligent queue management. Seamless customer experience.', img: 'qms-pro-cut',
+        intro: 'A software-based queue management platform on an on-premises server, for hospitals, banks, government offices, laboratories and multi-location enterprises. Regular queue operations run on the local network, without an internet connection.',
+        parts: [
+          ['Touchscreen Token Kiosk', 'qms-kiosk-lg', 'tablet', ['8-inch with manual cutter, or 21.5-inch with automatic cutter', 'Thermal token printing, wall mount, Android', 'Multilingual: Hindi, Gujarati, English and others']],
+          ['Calling Applications', null, 'laptop', ['Windows desktop app with a Picture-in-Picture floating window', 'Android app for phones and tablets']],
+          ['Digital Waiting Area Display', null, 'tv', ['Android smart TV or Google TV, Android 11 or later', 'Layouts with or without an advertisement section', 'Latest called token highlighted', 'Multilingual voice announcements']],
+          ['Counter Display', null, 'tablet', ['10-inch Android tablet', 'Shows the counter number and the called token', 'Sygnet-supplied or customer-owned']],
+          ['QMS Server', null, 'server', ['Desktop PC or mini PC', 'All data stored on the local server']],
+        ],
+        features: [
+          'Token channels: kiosk, printed receipt, WhatsApp, SMS and virtual queue',
+          'Virtual queue through a shared link or QR code (internet needed for remote tokens)',
+          'Branches, departments, services and counters',
+          'One counter can handle several services, for example blood sample collection and external sample submission in a pathology laboratory',
+          'Token forwarding and entire queue transfer between counters',
+          'HMIS and API integration',
+          'Reports on footfall, token generation, waiting, transaction and turnaround time, and counter, department and branch performance',
+          'Local data ownership: all data stays on your own server',
+        ],
+        // the document's "Multi-Location Management" and "Performance Monitoring" lists
+        insights: [
+          'Head Office sees branch-wise footfall and consolidated token reports',
+          'Compare branch, department and counter performance',
+          'Spot poor-performing branches, counters with long waiting times and departments with bottlenecks',
+          'Find services with longer transaction times',
+        ],
+        connects: [
+          ['server', 'Local network', 'Kiosks, calling apps and displays work with the QMS server on your own network.'],
+          ['unplug', 'No internet needed', 'Not mandatory for regular local queue operations.'],
+          ['globe', 'Internet and APIs', 'For multi-location reporting and remote virtual tokens.'],
+        ],
+        fits: ['Hospitals and healthcare facilities', 'Banks', 'Government offices', 'Diagnostic laboratories', 'Service centres', 'Multi-location enterprises'],
+        api: true },
+      { id: 'enterprise', code: 'Tier 3', short: 'Enterprise', name: 'Sygnet Enterprise QMS', kind: 'Cloud', type: 'Cloud-based, browser access, annual subscription',
+        tagline: 'Queue management anywhere, anytime, on any device.', img: 'qms-ent-cut',
+        intro: 'A cloud-based queue management platform you open in a web browser, with minimal hardware investment and centralised management across locations. It has the same queue management capabilities as Sygnet Pro, without dedicated queue management hardware.',
+        partsNote: 'All browser-based, each with its own login.',
+        parts: [
+          ['Token Kiosk', null, 'tablet', ['On an Android tablet', 'WhatsApp and SMS token issuing', 'Optional wall mount']],
+          ['Calling Application', null, 'monitor', ['On a PC or compatible device', 'Counter-specific login', 'Manual, next and sequential calling', 'Token forwarding and queue transfer']],
+          ['Waiting Area Display', null, 'tv', ['On a compatible Smart TV', 'With or without advertisements', 'Multilingual voice announcements', 'No app installation needed']],
+          ['Counter Display', null, 'tablet', ['On a tablet or compatible display', 'Shows the counter number and the called token']],
+          ['Cloud QMS Server and Enterprise Dashboard', null, 'cloud', ['The company admin sees every branch', 'Footfall, tokens, waiting and transaction time', 'Department, counter and branch performance']],
+        ],
+        features: [
+          'Multi-branch, multi-department and multi-service management',
+          'Multiple services per counter',
+          'Token forwarding and entire queue transfer',
+          'Virtual queuing',
+          'WhatsApp and SMS tokens',
+          'Multilingual voice announcements',
+          'HMIS and API integration',
+          'Unique login for every kiosk, counter operator and display user',
+        ],
+        // the document's "Centralised Head Office Management" and dashboard sections
+        insights: [
+          'Company Admin sees every branch from one account',
+          'Compare branch, department and counter performance',
+          'Spot poor-performing branches, departments and counters from centralised analytics',
+        ],
+        connects: [
+          ['cloud', 'Sygnet cloud', 'Every branch connects to the central cloud platform through the internet.'],
+          ['globe', 'In the browser', 'Kiosk, calling, displays and dashboard open in a compatible web browser.'],
+          ['map-pin', 'From anywhere', 'Manage the whole organisation from any location.'],
+        ],
+        // the document's "Hardware flexibility" table
+        hardware: [['Token kiosk', 'Android tablet'], ['Calling application', 'Windows PC or Android device'], ['Waiting area display', 'Compatible Smart TV'], ['Counter display', 'Android tablet or compatible display'], ['Printing', 'Not mandatory'], ['Server', 'Sygnet cloud']],
+        commercial: 'Annual subscription with per-counter licensing, slabs up to 5, 10, 25, 50 and 100+ counters.',
+        fits: ['Organisations across multiple locations', 'Head offices that oversee many branches', 'Sites that want minimal hardware investment', 'Teams using existing tablets, PCs and Smart TVs'],
+        api: true },
     ],
-    // p18 foot strip
-    strengths: [['cpu', 'Reliable hardware'], ['puzzle', 'Easy integration'], ['sliders-horizontal', 'Advanced features'], ['lock', 'Secure and safe'], ['headphones', 'Indian support']],
-    // p4 "Complete customer journey", rewritten short
-    journey: [
-      ['calendar-clock', 'Pre-arrival', 'Check wait times and plan the visit.'],
-      ['qr-code', 'Appointment or QR scan', 'Book ahead, or scan a QR code to join.'],
-      ['ticket', 'Token generation', 'An instant token with the estimated waiting time.'],
-      ['sofa', 'Waiting area', 'Real-time updates on the queue while you wait.'],
-      ['user-check', 'Counter service', 'Served at the assigned counter.'],
-      ['star', 'Feedback', 'A quick rating after the visit.'],
-      ['chart-line', 'Reports and analytics', 'Insights to improve the service.'],
-    ],
-    // p5
-    joinWays: [['monitor', 'Walk-in kiosk'], ['qr-code', 'QR code'], ['globe', 'Mobile web'], ['calendar-check', 'Online appointment'], ['contact', 'Reception desk'], ['message-circle', 'WhatsApp'], ['message-square-text', 'SMS link']],
-    tokenPoints: [['zap', 'Instant token', 'Visitors get a token at once and start their journey.'], ['clock', 'Estimated waiting time', 'Each visitor knows their place in the queue.'], ['ticket', 'Digital tickets', 'Easy to access, share and manage on a phone.']],
-    // p6
-    virtualCan: [['wifi', 'Join remotely'], ['activity', 'Track the live queue'], ['bell-ring', 'Receive notifications'], ['map-pin', 'Arrive only when required']],
-    virtualBenefits: [['users-round', 'Less crowding'], ['smile', 'Better experience'], ['hand', 'Contactless operation'], ['timer', 'Reduced waiting time']],
-    // p7
-    appointments: [['globe', 'Online booking'], ['calendar-days', 'Slot management'], ['stethoscope', 'Doctor or service selection'], ['circle-check', 'Automatic confirmation'], ['bell', 'Reminder notifications'], ['repeat', 'Reschedule and cancel'], ['merge', 'Walk-in and appointment integration']],
-    // p8
-    notifyVia: [['message-square-text', 'SMS'], ['message-circle', 'WhatsApp'], ['globe', 'Mobile browser'], ['mail', 'Email']],
-    notifyAlerts: [['ticket', 'Token issued'], ['list-ordered', 'Queue position'], ['clock', 'Estimated waiting time'], ['megaphone', 'Counter called']],
-    // p9
-    displayShows: [['volume-2', 'Now serving', 'The token being served.'], ['arrow-right', 'Next queue', 'The next token in line.'], ['circle-alert', 'Missed queue', 'Missed or skipped tokens.'], ['users-round', 'Waiting queue', 'The tokens still waiting.']],
-    displayOptional: [['circle-play', 'Promotional videos'], ['heart-pulse', 'Health awareness'], ['megaphone', 'Advertisements'], ['building-2', 'Corporate branding']],
-    // p10
-    console: [['phone', 'Call next', 'Call the next token.'], ['rotate-ccw', 'Recall', 'Recall the previous or any token.'], ['arrow-right', 'Forward', 'Send the token to another counter.'], ['skip-forward', 'Skip', 'Skip the current token.'], ['user', 'Absent', 'Mark the token absent.'], ['circle-check', 'Attended', 'Mark the token attended.']],
-    // p11
-    branches: [['hospital', 'Multiple hospitals or organisations', 'Run them all from one platform.'], ['network', 'Multiple branches', 'Oversee every branch and location in real time.'], ['users-round', 'Multiple departments', 'Control each department and service queue on its own.']],
-    branchTools: [['layout-dashboard', 'Central dashboard'], ['settings', 'Remote configuration'], ['activity', 'Live monitoring']],
-    // p12
-    reports: ['Daily', 'Weekly', 'Monthly', 'Counter performance', 'Staff performance', 'Peak hours', 'Waiting time', 'Service time', 'Customer volume'],
-    // p13
-    feedback: [['star', 'Star rating', 'A simple rating, with room to say more.'], ['gauge', 'NPS', 'Net Promoter Score to follow loyalty.'], ['circle-question-mark', 'Custom questions', 'Ask what matters to you.'], ['external-link', 'Google review redirect', 'Invite happy visitors to leave a Google review.'], ['clipboard-list', 'Complaint registration', 'Visitors register a complaint and you track it to resolution.'], ['chart-column', 'Dashboard analytics', 'Feedback, ratings and trends in one view.']],
-    // p14
-    languages: [['English', 'English'], ['Hindi', 'हिन्दी'], ['Gujarati', 'ગુજરાતી'], ['Marathi', 'मराठी'], ['Tamil', 'தமிழ்'], ['Telugu', 'తెలుగు']],
-    // p15
-    integrations: [['hospital', 'HIS'], ['building', 'HMS'], ['boxes', 'ERP'], ['users', 'CRM'], ['file-text', 'EMR'], ['receipt', 'Billing software'], ['tv', 'Digital signage'], ['phone', 'Calling systems'], ['message-circle', 'WhatsApp API'], ['message-square-text', 'SMS gateway']],
-    // p17 "Applications": the sectors, as icon cards
-    sectors: [
-      ['heart-pulse', 'Healthcare', 'Hospitals, clinics and diagnostic centres.'],
-      ['landmark', 'Banking', 'Banks, co-operative banks and NBFCs.'],
-      ['building-2', 'Government', 'Offices, departments and citizen service centres.'],
-      ['shopping-cart', 'Retail', 'Supermarkets, malls and showrooms.'],
-      ['graduation-cap', 'Education', 'Schools, colleges, universities and training institutes.'],
-      ['plane', 'Airports', 'Passenger services, check-in and help desks.'],
-      ['antenna', 'Telecom', 'Service centres, stores and customer support.'],
-      ['wrench', 'Service centres', 'Multi-brand service centres, workshops and dealerships.'],
-      ['building', 'Municipal corporations', 'Municipal offices, tax counters and utility services.'],
-    ],
-    // the comparison: only what the brief and p18 state. null = to be confirmed
+    // "Which tier fits": the brief's rows. null = the Basic document does not say: "To be confirmed", never "No"
     compare: {
       rows: [
-        ['Approach', ['Hardware based', 'Touch kiosk and software based', 'Cloud based']],
-        ['Core devices', ['Segment display and call pad', 'Touch kiosk, operator console, token display', 'Cloud platform, web and mobile access']],
-        ['Connectivity', ['LAN and Wi-Fi', null, 'Cloud']],
-        ['Positioning', ['Basic features, low budget', 'Advanced features', 'Quick buy and use']],
-        ['Commercial model', [null, null, 'Yearly subscription']],
+        ['Type', ['Hardware', 'On-premises software', 'Cloud']],
+        ['Hardware', ['Sygnet LED displays, token dispenser and calling pad', 'Sygnet kiosk, calling apps, Android TV display and counter tablet', 'Your existing tablets, PCs and Smart TVs']],
+        ['Token issuing', ['Printed token', 'Kiosk, printed, WhatsApp, SMS and virtual queue', 'WhatsApp, SMS and virtual queue']],
+        ['Calling', ['Calling pad', 'Desktop and Android apps', 'Browser app']],
+        ['Waiting display', ['Seven segment LED', 'Digital display with optional ads and voice', 'Smart TV browser display with optional ads and voice']],
+        ['Multi-branch and head-office reporting', [null, 'Yes, through APIs when branches are online', 'Yes, from one cloud dashboard']],
+        ['HMIS and API integration', [null, 'Yes', 'Yes']],
+        ['Internet', [null, 'Not mandatory for local queue operations', 'Required']],
       ],
-      pending: ['Feature-wise availability', 'Token types, appointments, WhatsApp, reports and the other features on this page, tier by tier.'],
-      note: 'From the Sygnet QMS catalogue. Prices, capacities and the feature list of each tier are confirmed with you during the demo.',
     },
-    about: 'Sygnet QMS is a queue management system in three tiers. QMS Lite is hardware based: segment token displays and a call pad, on LAN and Wi-Fi, for basic features and low budgets. QMS Professional is touch kiosk and software based, with an operator console, token displays and advanced features. QMS Enterprise is cloud based, bought and used at once on a yearly subscription. Sygnet IoT is based in Surat, Gujarat, India.',
     models: [],
     faq: [],
   },
