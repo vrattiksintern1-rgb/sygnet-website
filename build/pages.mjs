@@ -387,6 +387,8 @@ function show(i,o){o=o||{};if(i<0||i>=tabs.length)return;
  if(o.instant||calm())root.classList.add('bv--instant');
  tabs.forEach(function(t,k){var on=k===i;t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;t.classList.toggle('is-active',on);
   panels[k].classList.toggle('is-active',on);if(on)panels[k].removeAttribute('inert');else panels[k].setAttribute('inert','')});
+ [].forEach.call(document.querySelectorAll('[data-bv-col]'),function(c){var on=c.getAttribute('data-bv-col')===ids[i];c.classList.toggle('is-current',on);
+  if(c.tagName==='TH'){if(on)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current')}});
  cur=i;if(o.hash&&location.hash!=='#'+ids[i])history.replaceState(null,'','#'+ids[i]);
  if(o.instant||calm())requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.remove('bv--instant')})});}
 tabs.forEach(function(t,i){t.addEventListener('click',function(e){e.preventDefault();var same=i===cur;show(i,{hash:true});if(!same&&narrow.matches)bring(false)})});
@@ -778,16 +780,19 @@ function qmsPage(p) {
 </div></div>
 </section>`;
 
-  // "Which tier fits": null = not stated in the Basic document, shown as "To be confirmed" (never "No")
-  const cell = v => v === null
-    ? `<td><span class="dcmp dcmp--n">${icon('hourglass')}<span>To be confirmed</span></span></td>`
-    : `<td><span class="dcmp dcmp--t">${esc(v)}</span></td>`;
-  const compare = section({ id: 'compare' }, `${head('compare', 'Which tier fits.', 'Select a tier to open it above.')}
+  // "Which tier fits": null = not stated in the Basic document, shown as "To be confirmed" (never "No").
+  // data-bv-col marks each tier's column: bellScript gives the open tier's cells .is-current (Mist fill, Indigo top
+  // edge on the head) and its column head aria-current="true". Without script no column is marked.
+  const cell = (v, k) => v === null
+    ? `<td data-bv-col="${M[k].id}"><span class="dcmp dcmp--n">${icon('hourglass')}<span>To be confirmed</span></span></td>`
+    : `<td data-bv-col="${M[k].id}"><span class="dcmp dcmp--t">${esc(v)}</span></td>`;
+  const compare = section({ id: 'compare' }, `${head('compare', 'Which tier fits?', 'Compare the three tiers.')}
 <div class="compare compare--bell compare--ncs compare--qms" tabindex="0" role="region" aria-labelledby="compare-h"><table>
-<thead><tr><th scope="col">Tier</th>${M.map(m => `<th scope="col"><a class="cmp-h" href="#${m.id}" data-bv-go="${m.id}"><span class="cmp-h__code">${esc(m.short)}</span><span class="cmp-h__name">${esc(m.kind)}</span></a></th>`).join('')}</tr></thead>
+<thead><tr><th scope="col">Tier</th>${M.map(m => `<th scope="col" data-bv-col="${m.id}"><a class="cmp-h" href="#${m.id}" data-bv-go="${m.id}"><span class="cmp-h__code">${esc(m.short)}</span><span class="cmp-h__name">${esc(m.kind)}</span></a></th>`).join('')}</tr></thead>
 <tbody>${p.compare.rows.map(([f, v]) => `<tr><th scope="row">${esc(f)}</th>${v.map(cell).join('')}</tr>`).join('')}</tbody></table></div>`);
 
-  const body = `${intro}\n${viewer}\n${bellScript}\n${compare}`;
+  // the script after the comparison, so the first show() already finds the column cells
+  const body = `${intro}\n${viewer}\n${compare}\n${bellScript}`;
   return page({ path: url.product(p.slug), nav: 'products', title: p.title, desc: p.desc, body,
     close: { h2: 'See Sygnet QMS on your counters', line: 'Tell us how your visitors wait today and we will walk you through the three tiers.', label: 'Request a demo', href: demo } });
 }

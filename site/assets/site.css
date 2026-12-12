@@ -1709,6 +1709,9 @@ main > section.section.coend { padding-top: 0; }
 }
 /* the comparison: words in every cell; "To be confirmed" carries its own icon */
 .dcmp--t { color: var(--ink); }
+/* the open tier's column (bellScript sets .is-current from data-bv-col): Mist fill, an Indigo edge on top of its head */
+.compare--qms .is-current { background: var(--brand-mist); }
+.compare--qms thead th.is-current { box-shadow: inset 0 3px 0 var(--brand-indigo); }
 .compare--qms th:first-child { width: 22%; }
 .compare--qms td { width: 26%; }
 @media (max-width: 639px) {

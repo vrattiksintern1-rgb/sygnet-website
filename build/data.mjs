@@ -243,7 +243,7 @@ export const PRODUCTS = [
         parts: [
           ['Token Dispenser', null, 'ticket', ['8-service or 16-service model, with physical service switches', '58 mm (2-inch) thermal receipt printing, automatic cutter', 'Customisable receipt header, footer and messages', 'Wi-Fi configuration from a mobile phone', 'Daily token summary and 30-day reports, downloadable from a mobile browser']],
           ['Counter Calling Pad', 'qms-callpad', 'keyboard', ['16 × 2 character LCD', '16 physical keys', 'Manual number entry and menu-based settings']],
-          ['Waiting Area Display', 'qms-wad-cut', 'tv', ['WAD-4R: 4 rows × 2.3-inch digits', 'WAD-2R: 2 rows × 2.3-inch digits', 'WAD-1R: 1 row × 4-inch digits', 'Six digits on every model']],
+          ['Waiting Area Display', 'qms-wad-cut', 'tv', ['WAD-4R: 4 rows × 2.3-inch digits', 'WAD-2R: 2 rows × 2.3-inch digits', 'WAD-1R: 1 row × 4-inch digits', 'Six digits on every model', 'Several four-row displays can be combined for larger counter setups']],
           ['Counter Display', 'qms-cd-cut', 'hash', ['CD-3D-4: 4-inch, 3 digits, tokens up to 999', 'CD-4D-2.3: 2.3-inch, 4 digits, tokens up to 9999']],
         ],
         features: [
@@ -266,7 +266,7 @@ export const PRODUCTS = [
         tagline: 'Intelligent queue management. Seamless customer experience.', img: 'qms-pro-cut',
         intro: 'A software-based queue management platform on an on-premises server, for hospitals, banks, government offices, laboratories and multi-location enterprises. Regular queue operations run on the local network, without an internet connection.',
         parts: [
-          ['Touchscreen Token Kiosk', 'qms-kiosk-lg', 'tablet', ['8-inch with manual cutter, or 21.5-inch with automatic cutter', 'Thermal token printing, wall mount, Android', 'Multilingual: Hindi, Gujarati, English and others']],
+          ['Touchscreen Token Kiosk', 'qms-kiosk-lg', 'tablet', ['8-inch with manual cutter, or 21.5-inch with automatic cutter', '3-inch thermal printer for token printing, wall mount, Android', 'Customisable service names and buttons', 'Multilingual: Hindi, Gujarati, English and others']],
           ['Calling Applications', null, 'laptop', ['Windows desktop app with a Picture-in-Picture floating window', 'Android app for phones and tablets']],
           ['Digital Waiting Area Display', null, 'tv', ['Android smart TV or Google TV, Android 11 or later', 'Layouts with or without an advertisement section', 'Latest called token highlighted', 'Multilingual voice announcements']],
           ['Counter Display', null, 'tablet', ['10-inch Android tablet', 'Shows the counter number and the called token', 'Sygnet-supplied or customer-owned']],
@@ -298,10 +298,10 @@ export const PRODUCTS = [
         api: true },
       { id: 'enterprise', code: 'Tier 3', short: 'Enterprise', name: 'Sygnet Enterprise QMS', kind: 'Cloud', type: 'Cloud-based, browser access, annual subscription',
         tagline: 'Queue management anywhere, anytime, on any device.', img: 'qms-ent-cut',
-        intro: 'A cloud-based queue management platform you open in a web browser, with minimal hardware investment and centralised management across locations. It has the same queue management capabilities as Sygnet Pro, without dedicated queue management hardware.',
+        intro: 'A cloud-based queue management platform you open in a web browser, with minimal hardware investment and centralised management across locations. Data is stored in the cloud. It has the same queue management capabilities as Sygnet Pro, without dedicated queue management hardware.',
         partsNote: 'All browser-based, each with its own login.',
         parts: [
-          ['Token Kiosk', null, 'tablet', ['On an Android tablet', 'WhatsApp and SMS token issuing', 'Optional wall mount']],
+          ['Token Kiosk', null, 'tablet', ['On an Android tablet', 'Needs a compatible web browser and an internet connection', 'WhatsApp and SMS token issuing', 'Optional wall mount']],
           ['Calling Application', null, 'monitor', ['On a PC or compatible device', 'Counter-specific login', 'Manual, next and sequential calling', 'Token forwarding and queue transfer']],
           ['Waiting Area Display', null, 'tv', ['On a compatible Smart TV', 'With or without advertisements', 'Multilingual voice announcements', 'No app installation needed']],
           ['Counter Display', null, 'tablet', ['On a tablet or compatible display', 'Shows the counter number and the called token']],
@@ -330,7 +330,7 @@ export const PRODUCTS = [
         ],
         // the document's "Hardware flexibility" table
         hardware: [['Token kiosk', 'Android tablet'], ['Calling application', 'Windows PC or Android device'], ['Waiting area display', 'Compatible Smart TV'], ['Counter display', 'Android tablet or compatible display'], ['Printing', 'Not mandatory'], ['Server', 'Sygnet cloud']],
-        commercial: 'Annual subscription with per-counter licensing, slabs up to 5, 10, 25, 50 and 100+ counters.',
+        commercial: 'Annual subscription with per-counter licensing, in slabs of up to 5, 10, 25 and 50 counters, and 100+ counters.',
         fits: ['Organisations across multiple locations', 'Head offices that oversee many branches', 'Sites that want minimal hardware investment', 'Teams using existing tablets, PCs and Smart TVs'],
         api: true },
     ],

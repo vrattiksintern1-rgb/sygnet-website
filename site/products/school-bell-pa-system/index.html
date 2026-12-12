@@ -192,6 +192,8 @@ function show(i,o){o=o||{};if(i<0||i>=tabs.length)return;
  if(o.instant||calm())root.classList.add('bv--instant');
  tabs.forEach(function(t,k){var on=k===i;t.setAttribute('aria-selected',on?'true':'false');t.tabIndex=on?0:-1;t.classList.toggle('is-active',on);
   panels[k].classList.toggle('is-active',on);if(on)panels[k].removeAttribute('inert');else panels[k].setAttribute('inert','')});
+ [].forEach.call(document.querySelectorAll('[data-bv-col]'),function(c){var on=c.getAttribute('data-bv-col')===ids[i];c.classList.toggle('is-current',on);
+  if(c.tagName==='TH'){if(on)c.setAttribute('aria-current','true');else c.removeAttribute('aria-current')}});
  cur=i;if(o.hash&&location.hash!=='#'+ids[i])history.replaceState(null,'','#'+ids[i]);
  if(o.instant||calm())requestAnimationFrame(function(){requestAnimationFrame(function(){root.classList.remove('bv--instant')})});}
 tabs.forEach(function(t,i){t.addEventListener('click',function(e){e.preventDefault();var same=i===cur;show(i,{hash:true});if(!same&&narrow.matches)bring(false)})});
